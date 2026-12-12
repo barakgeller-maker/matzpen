@@ -31,12 +31,19 @@ h2{font-size:26px;margin:4px 0}
 .fam{align-self:center;background:none;color:#777;font-size:15px;padding:10px 18px;user-select:none;-webkit-user-select:none}
 /* step view */
 #stepView{padding:0;gap:0}
-.photo{position:relative;flex:1;min-height:42vh;background:#20282a;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{flex:1;min-height:40vh;display:flex;background:#20282a}
+.photo{position:relative;flex:2;background:#20282a;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .photo .arrow{position:relative;width:62%;max-width:300px;color:#fff;filter:drop-shadow(0 3px 8px #0008)}
 .photo.hasimg .arrow{position:absolute;bottom:10px;left:10px;width:110px;background:#0b5d63;border-radius:20px;padding:10px}
-.count{position:absolute;top:10px;right:10px;background:#000a;color:#fff;font-size:18px;padding:6px 14px;border-radius:30px}
-.say{padding:16px 18px 6px;font-size:32px;font-weight:700;line-height:1.25}
+.count{white-space:nowrap;position:absolute;top:10px;right:10px;background:#000a;color:#fff;font-size:18px;padding:6px 14px;border-radius:30px}
+.mapbox{flex:3;background:#f6f3ec;display:none;border-inline-start:3px solid #20282a}
+.stage.withmap .mapbox{display:block}
+.stage.withmap:not(.hasimg) .photo{flex:0 0 30%}.stage.withmap:not(.hasimg) .photo .arrow{width:80%}.stage.withmap.hasimg .photo{flex:3}.stage.withmap.hasimg .mapbox{flex:2}
+.mapbox svg{width:100%;height:100%;display:block}
+.mapsheet svg{width:100%;max-height:60vh;background:#f6f3ec;border-radius:12px;touch-action:manipulation}
+@keyframes pulse{0%{r:16}50%{r:26}100%{r:16}}.here{animation:pulse 1.6s infinite}
+.say{padding:14px 18px 4px;font-size:30px;font-weight:700;line-height:1.25}
 .row{display:flex;gap:12px;padding:12px 16px}
 .row button{flex:1;min-height:92px;font-size:30px;font-weight:800}
 .next{background:var(--home);color:#fff;flex:2!important}
@@ -104,7 +111,7 @@ textarea{min-height:84px}
 
 <!-- step -->
 <section class="view" id="stepView">
-  <div class="photo" id="photo"><span class="count" id="count"></span></div>
+  <div class="stage" id="stage"><div class="photo" id="photo"><span class="count" id="count"></span></div><div class="mapbox" id="mapbox"></div></div>
   <div class="say" id="say"></div>
   <div class="row"><button class="back" id="prevBtn">חזור</button><button class="next" id="nextBtn">הבא</button></div>
   <div class="row" style="padding-top:0"><button class="again" id="againBtn">תגיד שוב</button><button class="stop" data-act="home">למסך הראשי</button><a class="helpmini callLink" href="#" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none">תתקשר</a></div>
@@ -145,7 +152,7 @@ textarea{min-height:84px}
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <div class="btns"><button class="btn alt" id="resetDrafts">החזר את טיוטות הדרכים המקוריות</button></div>
   </div>
-  <p class="muted">מצפן · גרסה 1</p>
+  <p class="muted">מצפן · גרסה 2</p>
 </section>
 
 <!-- recording -->
@@ -176,7 +183,7 @@ const ICON={
  up:'<svg viewBox="0 0 100 100" fill="currentColor"><rect x="14" y="6" width="72" height="88" rx="8" fill="none" stroke="currentColor" stroke-width="7"/><path d="M50 18 28 46h44z"/><path d="M50 82 28 54h44z" opacity=".35"/></svg>',
  down:'<svg viewBox="0 0 100 100" fill="currentColor"><rect x="14" y="6" width="72" height="88" rx="8" fill="none" stroke="currentColor" stroke-width="7"/><path d="M50 18 28 46h44z" opacity=".35"/><path d="M50 82 28 54h44z"/></svg>',
  door:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M22 8h56v86H22z" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="64" cy="54" r="6"/></svg>',
- arrive:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>'
+ arrive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3.2L17 9"/></svg>'
 };
 const DIRS=[['straight','ישר'],['right','ימינה'],['left','שמאלה'],['up','מעלית למעלה'],['down','מעלית למטה'],['door','דלת / כניסה'],['arrive','הגעת']];
 document.querySelectorAll('[data-ico]').forEach(e=>e.innerHTML=ICON[e.dataset.ico]);
@@ -203,28 +210,28 @@ function drafts(apt){
   {id:'room',name:'הדירה שלי',floor:'0',dest:'room'},
   {id:'pool',name:'הבריכה והחוגים',floor:'-1',dest:'pool'},
   {id:'shop',name:'המינימרקט',floor:'0',dest:'shop'}];
- const s=(text,dir,floor)=>({id:uid(),text,dir,floor,draft:true});
+ const s=(text,dir,floor,mx,my)=>({id:uid(),text,dir,floor,mx,my,draft:true});
  const R=[
   {id:'lobby-room',from:'lobby',to:'room',steps:[
-   s('נכנסת בכניסה הראשית. פנה ימינה.','right','0'),
-   s('לך ישר במסדרון. עבור את פינת הישיבה.','straight','0'),
-   s('המשך ישר עד המעליות והמדרגות.','straight','0'),
-   s('ליד המעליות, פנה ימינה למסדרון הקטן.','right','0'),
-   s('דירה '+apt+' נמצאת כאן, בצד ימין. הגעת הביתה!','arrive','0')]},
+   s('נכנסת בכניסה הראשית. פנה ימינה.','right','0',640,1290),
+   s('לך ישר במסדרון. עבור את פינת הישיבה.','straight','0',535,1100),
+   s('המשך ישר עד המעלית.','straight','0',535,830),
+   s('ליד המעלית, פנה ימינה למסדרון הקטן.','right','0',560,628),
+   s('זאת דירה '+apt+'. הגעת הביתה!','arrive','0',710,628)]},
   {id:'pool-room',from:'pool',to:'room',steps:[
-   s('לך אל המעלית.','straight','-1'),
-   s('במעלית, לחץ על הכפתור אפס. זו קומת הכניסה.','up','-1'),
-   s('צא מהמעלית. המסדרון של הדירה קרוב.','door','0'),
-   s('פנה למסדרון הקטן של הדירות שבעים עד שבעים וחמש.','right','0'),
-   s('דירה '+apt+'. הגעת הביתה!','arrive','0')]},
+   s('לך אל המעלית.','straight','-1',560,700),
+   s('במעלית, עלה קומה אחת. לחץ על אפס.','up','-1',515,670),
+   s('צא מהמעלית.','door','0',605,795),
+   s('פנה למסדרון הקטן של הדירות.','right','0',560,628),
+   s('זאת דירה '+apt+'. הגעת הביתה!','arrive','0',710,628)]},
   {id:'room-pool',from:'room',to:'pool',steps:[
-   s('צא מהדירה. לך אל המעליות שליד המקלט.','straight','0'),
-   s('במעלית, לחץ על מינוס אחת.','down','0'),
-   s('צא מהמעלית. הבריכה לפניך. החוגים וחדר הכושר באותה קומה.','arrive','-1')]},
+   s('צא מהדירה. לך אל המעלית.','straight','0',600,628),
+   s('במעלית, רד קומה אחת למטה. לחץ על מינוס אחת.','down','0',605,795),
+   s('צא מהמעלית. הבריכה לפניך. החוגים באותה קומה.','arrive','-1',575,740)]},
   {id:'lobby-pool',from:'lobby',to:'pool',steps:[
-   s('מהכניסה הראשית, פנה ימינה ולך ישר עד המעליות.','right','0'),
-   s('במעלית, לחץ על מינוס אחת.','down','0'),
-   s('צא מהמעלית. הבריכה לפניך. החוגים וחדר הכושר באותה קומה.','arrive','-1')]}];
+   s('מהכניסה הראשית, פנה ימינה. לך ישר עד המעלית.','right','0',535,1100),
+   s('במעלית, רד קומה אחת למטה. לחץ על מינוס אחת.','down','0',605,795),
+   s('צא מהמעלית. הבריכה לפניך. החוגים באותה קומה.','arrive','-1',575,740)]}];
  return {places:P,routes:R};
 }
 let S={settings:{phone:'',callee:'',apt:'75',rate:'0.85',shop:false},places:[],routes:[]};
@@ -276,6 +283,45 @@ function locate(ms=7000){return new Promise(res=>{if(!navigator.geolocation)retu
 function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function placePos(p){if(p.lat!=null)return p;for(const r of S.routes){if(r.from===p.id){const s=r.steps.find(x=>x.lat!=null);if(s)return s}}return null}
 
+
+/* ---------- simple floor maps (drawn from the printed plans; schematic) ---------- */
+const MAPS={
+ '0':{vb:'300 440 740 1140',name:'קומת כניסה',body:
+  '<rect x="330" y="470" width="170" height="1090" fill="#ddd6c8"/><text x="415" y="1020" font-size="54" text-anchor="middle" transform="rotate(-90 415 1020)" fill="#6b6152">דירות 76–92</text>'+
+  '<rect x="500" y="610" width="70" height="810" fill="#fff"/>'+
+  '<rect x="570" y="960" width="80" height="290" fill="#e8e0f0"/><text x="610" y="1105" font-size="46" text-anchor="middle" transform="rotate(-90 610 1105)" fill="#5b4a72">לובי</text>'+
+  '<rect x="540" y="470" width="470" height="135" fill="#ddd6c8"/><text x="775" y="550" font-size="50" text-anchor="middle" fill="#6b6152">70  72  74</text>'+
+  '<rect x="540" y="605" width="470" height="45" fill="#fff"/>'+
+  '<rect x="770" y="650" width="240" height="110" fill="#ddd6c8"/><text x="890" y="725" font-size="50" text-anchor="middle" fill="#6b6152">73   71</text>'+
+  '<rect x="650" y="650" width="120" height="110" fill="#c9e6e3" stroke="#0b5d63" stroke-width="6"/><text x="710" y="720" font-size="54" font-weight="800" text-anchor="middle" fill="#0b5d63">APT</text>'+
+  '<rect x="570" y="650" width="80" height="100" fill="#d0d0d0"/><text x="610" y="708" font-size="30" text-anchor="middle" fill="#444">ממ"ק</text>'+
+  '<rect x="570" y="765" width="70" height="60" fill="#1f5fbf"/><text x="605" y="805" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">מעלית</text>'+
+  '<rect x="570" y="1320" width="70" height="60" fill="#1f5fbf"/><text x="605" y="1360" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">מעלית</text>'+
+  '<rect x="690" y="800" width="150" height="300" fill="#e3eee0"/><text x="765" y="960" font-size="44" text-anchor="middle" fill="#4d6b45">חצר</text>'+
+  '<path d="M740 1290h-80" stroke="#c62828" stroke-width="14" marker-end="url(#ar)"/><text x="700" y="1360" font-size="48" font-weight="700" text-anchor="middle" fill="#c62828">כניסה</text>'},
+ '-1':{vb:'380 440 520 1000',name:'קומה מינוס 1',body:
+  '<rect x="460" y="600" width="340" height="520" fill="#fff"/>'+
+  '<rect x="600" y="690" width="160" height="330" fill="#7fb6e6"/><text x="680" y="870" font-size="52" font-weight="700" text-anchor="middle" fill="#0d3b66">בריכה</text>'+
+  '<rect x="640" y="470" width="190" height="130" fill="#f2dcc4"/><text x="735" y="545" font-size="40" text-anchor="middle" fill="#7a4a12">חדר כושר</text>'+
+  '<rect x="540" y="1180" width="260" height="200" fill="#f6e3b4"/><text x="670" y="1290" font-size="52" text-anchor="middle" fill="#6b4e00">חוגים</text>'+
+  '<rect x="480" y="640" width="70" height="60" fill="#1f5fbf"/><text x="515" y="680" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">מעלית</text>'+
+  '<rect x="470" y="1120" width="70" height="60" fill="#1f5fbf"/><text x="505" y="1160" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">מעלית</text>'}
+};
+const DEST_POS={room:{f:'0',x:710,y:700,home:1},pool:{f:'-1',x:680,y:1050}};
+function mapSVG(floor,here,dest){
+ const m=MAPS[floor];if(!m)return '';
+ const apt=esc(S.settings.apt||'');
+ let o='<svg viewBox="'+m.vb+'" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Arial"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#c62828"/></marker></defs>'+
+  m.body.replace('>APT<','>'+apt+'<');
+ const v=m.vb.split(' ').map(Number);
+ o+='<rect x="'+v[0]+'" y="'+v[1]+'" width="'+v[2]+'" height="58" fill="#20282a"/><text x="'+(v[0]+v[2]/2)+'" y="'+(v[1]+42)+'" font-size="40" font-weight="700" text-anchor="middle" fill="#fff">'+m.name+'</text>';
+ if(dest&&dest.f===floor){o+='<g transform="translate('+dest.x+' '+dest.y+')"><circle r="34" fill="#0b5d63"/>'+(dest.home?'<path d="M0-20-20-2h7v18h26V-2h7z" fill="#fff"/>':'<path d="M-8-20v40M-8-20h26l-6 9 6 9h-26" stroke="#fff" stroke-width="5" fill="#fff"/>')+'</g>'}
+ if(here&&here.mx!=null){o+='<circle class="here" cx="'+here.mx+'" cy="'+here.my+'" r="18" fill="#c62828" stroke="#fff" stroke-width="6"/><text x="'+here.mx+'" y="'+(here.my-36)+'" font-size="52" font-weight="800" text-anchor="middle" fill="#c62828" stroke="#fff" stroke-width="8" paint-order="stroke">אתה כאן</text>'}
+ else if(dest&&dest.f!==floor&&dest.f){o+='<text x="'+(v[0]+v[2]/2)+'" y="'+(v[1]+v[3]-30)+'" font-size="30" text-anchor="middle" fill="#0b5d63">היעד בקומה אחרת</text>'}
+ return o+'</svg>';
+}
+function destPos(r){const d=place(r.to);return d&&DEST_POS[d.dest]}
+
 /* ---------- guide flow ---------- */
 let cur={route:null,i:0};
 async function startDest(dest){
@@ -303,11 +349,13 @@ async function askWhere(cands){
  show('whereView');speak('איפה אתה עכשיו? לחץ על התמונה של המקום שאתה רואה.');
 }
 function run(r){cur={route:r,i:0};show('stepView');renderStep()}
+let rtok=0;
 async function renderStep(){
- const r=cur.route,st=r.steps[cur.i],ph=$('photo');
+ const tok=++rtok;const r=cur.route,st=r.steps[cur.i],ph=$('photo');
+ const u=await media(st.photo);if(tok!==rtok)return;
  ph.querySelectorAll('img,.arrow').forEach(e=>e.remove());
- const u=await media(st.photo);
  ph.classList.toggle('hasimg',!!u);
+ const stg=$('stage');stg.classList.toggle('hasimg',!!u);const hasMap=st.mx!=null&&MAPS[st.floor];stg.classList.toggle('withmap',!!hasMap);$('mapbox').innerHTML=hasMap?mapSVG(st.floor,st,destPos(r)):'';
  if(u){const im=document.createElement('img');im.src=u;im.alt='';ph.prepend(im)}
  const a=document.createElement('div');a.className='arrow';a.innerHTML=ICON[st.dir]||ICON.straight;ph.appendChild(a);
  $('count').textContent='שלב '+(cur.i+1)+' מתוך '+r.steps.length;
@@ -375,7 +423,7 @@ async function editStep(st,onSave,onDelete){
   '<label>קומה<select id="sFl"><option value="0">קומת כניסה</option><option value="-1">קומה מינוס 1</option></select></label>'+
   '<div class="rec"><button class="btn alt" id="sRec">הקלט קול</button>'+(a?'<button class="btn alt" id="sPlay">השמע</button><button class="btn alt" id="sDelA">מחק קול</button>':'')+'</div>'+
   '<p class="muted" style="margin:0">'+(a?'יושמע הקול שהוקלט.':'ללא הקלטה – הטלפון יקריא את המשפט.')+(tmp.lat!=null?' · מיקום נשמר (±'+Math.round(tmp.acc||0)+' מ\')':'')+'</p>'+
-  '<div class="btns"><button class="btn alt" id="sLoc">עדכן מיקום לכאן</button></div>'+
+  '<div class="btns"><button class="btn alt" id="sMap">'+(tmp.mx!=null?'שנה מקום על המפה':'סמן על המפה')+'</button><button class="btn alt" id="sLoc">עדכן מיקום GPS לכאן</button></div>'+
   '<div class="btns"><button class="btn" id="sSave">שמור</button><button class="btn alt" id="sCancel">ביטול</button>'+(onDelete?'<button class="btn red" id="sDel">מחק שלב</button>':'')+'</div>');
   $('sFl').value=tmp.floor||'0';
   const keep=()=>{tmp.text=$('sTx').value.trim();tmp.dir=$('sDir').value;tmp.floor=$('sFl').value};
@@ -383,11 +431,21 @@ async function editStep(st,onSave,onDelete){
   $('sRec').onclick=e=>{keep();recordToggle(e.target,async b=>{tmp.audio=await storeBlob(b);draw()})};
   if(a){$('sPlay').onclick=async()=>{const u=await media(tmp.audio);if(u)new Audio(u).play()};$('sDelA').onclick=()=>{keep();tmp.audio=null;draw()}}
   $('sLoc').onclick=async()=>{keep();toast('מאתר מיקום…');const p=await locate(10000);if(p){Object.assign(tmp,p);draw()}else toast('לא הצלחתי לקבל מיקום')};
+  $('sMap').onclick=()=>{keep();pickOnMap(tmp,draw)};
   $('sSave').onclick=async()=>{keep();if(!tmp.text){toast('צריך לכתוב משפט');return}tmp.draft=false;Object.assign(st,tmp);await onSave(st);closeSheet()};
   $('sCancel').onclick=closeSheet;
   if(onDelete)$('sDel').onclick=async()=>{await onDelete();closeSheet()};
  };
  draw();
+}
+
+
+function pickOnMap(tmp,back){
+ const fl=MAPS[tmp.floor]?tmp.floor:'0';
+ sheet('<h2>איפה השלב הזה על המפה?</h2><p class="muted" style="margin:0">לחצו על המקום. הנקודה האדומה תופיע לאיציק כ"אתה כאן".</p><div class="mapsheet" id="mpk">'+mapSVG(fl,tmp,null)+'</div><div class="btns"><button class="btn" id="mOk">סיום</button></div>');
+ const box=$('mpk');
+ box.addEventListener('click',e=>{const svg=box.querySelector('svg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());tmp.mx=Math.round(q.x);tmp.my=Math.round(q.y);box.innerHTML=mapSVG(fl,tmp,null)});
+ $('mOk').onclick=back;
 }
 
 /* ---------- route editor ---------- */
@@ -474,6 +532,7 @@ $('resetDrafts').onclick=async()=>{const d=drafts(S.settings.apt||'75');for(cons
 /* ---------- boot ---------- */
 (async()=>{await openDB();await load();renderHome();
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(location.hash.startsWith('#setup')){const q=new URLSearchParams(location.hash.slice(7));if(q.get('call'))S.settings.phone=q.get('call');if(q.get('name'))S.settings.callee=q.get('name');await save();renderHome();history.replaceState(null,'',location.pathname);toast('ההגדרות נשמרו')}
  if(location.hash==='#family')openFam();})();
 }
 </script>
