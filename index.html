@@ -166,7 +166,7 @@ textarea{min-height:84px}
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <div class="btns"><button class="btn alt" id="resetDrafts">החזר את טיוטות הדרכים המקוריות</button></div>
   </div>
-  <p class="muted">הדרך הביתה · גרסה 6</p>
+  <p class="muted">הדרך הביתה · גרסה 7</p>
 </section>
 
 <!-- recording -->
@@ -595,7 +595,7 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{co
  if(d.voices&&!d.state){for(const[t,u]of Object.entries(d.voices)){const b=await (await fetch(u)).blob();S.voices[norm(t)]=await storeBlob(b)}await save();renderFam();toast('הקולות נטענו');e.target.value='';return}
  if(!d.state||!d.state.places)throw 0;
  for(const[id,u]of Object.entries(d.media||{})){const b=await (await fetch(u)).blob();await put('m:'+id,b)}
- S=d.state;S.voices=S.voices||{};await save();renderFam();renderHome();toast('הגיבוי נטען')}catch(err){toast('הקובץ לא תקין')}e.target.value=''};
+ const keepV=S.voices||{};S=d.state;S.voices=Object.assign({},keepV,S.voices||{});await save();renderFam();renderHome();toast('הגיבוי נטען')}catch(err){toast('הקובץ לא תקין')}e.target.value=''};
 $('resetDrafts').onclick=async()=>{const d=drafts(S.settings.apt||'75');for(const r of d.routes){const ex=S.routes.find(x=>x.from===r.from&&x.to===r.to);if(!ex)S.routes.push(r);else if(ex.steps.every(s=>s.draft))ex.steps=r.steps}for(const p of d.places)if(!place(p.id))S.places.push(p);await save();renderFam();toast('הטיוטות הוחזרו לדרכים שעוד לא הוקלטו')};
 
 /* ---------- boot ---------- */
