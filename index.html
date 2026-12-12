@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>מצפן</title>
+<title>הדרך הביתה</title>
 <meta name="theme-color" content="#0b5d63">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -136,6 +136,7 @@ textarea{min-height:84px}
   <div class="card"><h2>הדרכים השמורות</h2><div class="list" id="routeList"></div></div>
   <div class="card"><h2>מקומות התחלה</h2><p class="muted" style="margin:0">כשהמיקום לא ברור, איציק יראה את התמונות האלה וישאל "איפה אתה?".</p><div class="list" id="placeList"></div>
     <div class="btns"><button class="btn alt" id="addPlace">הוסף מקום</button></div></div>
+  <div class="card"><h2>קול המשפחה</h2><p class="muted" style="margin:0">מקליטים כל משפט פעם אחת. איציק ישמע את ההקלטה במקום הקול של הטלפון, בכל מקום שהמשפט מופיע.</p><div class="list" id="voiceList"></div></div>
   <div class="card">
     <h2>הגדרות</h2>
     <label>מספר טלפון לכפתור "תתקשר"<input id="setPhone" type="tel" inputmode="tel" placeholder="05X-XXXXXXX"></label>
@@ -152,7 +153,7 @@ textarea{min-height:84px}
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <div class="btns"><button class="btn alt" id="resetDrafts">החזר את טיוטות הדרכים המקוריות</button></div>
   </div>
-  <p class="muted">מצפן · גרסה 2</p>
+  <p class="muted">הדרך הביתה · גרסה 3</p>
 </section>
 
 <!-- recording -->
@@ -211,33 +212,38 @@ function drafts(apt){
   {id:'pool',name:'הבריכה והחוגים',floor:'-1',dest:'pool'},
   {id:'shop',name:'המינימרקט',floor:'0',dest:'shop'}];
  const s=(text,dir,floor,mx,my)=>({id:uid(),text,dir,floor,mx,my,draft:true});
+ const home='זאת הדירה שלך, דירה '+apt+'. הגעת הביתה!';
+ const down='במעלית, לחץ על מינוס אחת. יורדים קומה אחת.';
+ const atPool='צא מהמעלית. הבריכה והחוגים כאן.';
  const R=[
   {id:'lobby-room',from:'lobby',to:'room',steps:[
-   s('נכנסת בכניסה הראשית. פנה ימינה.','right','0',640,1290),
-   s('לך ישר במסדרון. עבור את פינת הישיבה.','straight','0',535,1100),
+   s('אתה בכניסה הראשית. פנה ימינה.','right','0',640,1290),
+   s('לך ישר. עבור את הלובי.','straight','0',535,1100),
    s('המשך ישר עד המעלית.','straight','0',535,830),
-   s('ליד המעלית, פנה ימינה למסדרון הקטן.','right','0',560,628),
-   s('זאת דירה '+apt+'. הגעת הביתה!','arrive','0',710,628)]},
+   s('ליד המעלית, פנה ימינה.','right','0',560,628),
+   s(home,'arrive','0',710,628)]},
   {id:'pool-room',from:'pool',to:'room',steps:[
    s('לך אל המעלית.','straight','-1',560,700),
-   s('במעלית, עלה קומה אחת. לחץ על אפס.','up','-1',515,670),
+   s('במעלית, לחץ על אפס. עולים קומה אחת.','up','-1',515,670),
    s('צא מהמעלית.','door','0',605,795),
-   s('פנה למסדרון הקטן של הדירות.','right','0',560,628),
-   s('זאת דירה '+apt+'. הגעת הביתה!','arrive','0',710,628)]},
+   s('פנה ימינה למסדרון הקטן.','right','0',560,628),
+   s(home,'arrive','0',710,628)]},
   {id:'room-pool',from:'room',to:'pool',steps:[
    s('צא מהדירה. לך אל המעלית.','straight','0',600,628),
-   s('במעלית, רד קומה אחת למטה. לחץ על מינוס אחת.','down','0',605,795),
-   s('צא מהמעלית. הבריכה לפניך. החוגים באותה קומה.','arrive','-1',575,740)]},
+   s(down,'down','0',605,795),
+   s(atPool,'arrive','-1',575,740)]},
   {id:'lobby-pool',from:'lobby',to:'pool',steps:[
-   s('מהכניסה הראשית, פנה ימינה. לך ישר עד המעלית.','right','0',535,1100),
-   s('במעלית, רד קומה אחת למטה. לחץ על מינוס אחת.','down','0',605,795),
-   s('צא מהמעלית. הבריכה לפניך. החוגים באותה קומה.','arrive','-1',575,740)]}];
+   s('אתה בכניסה הראשית. פנה ימינה ולך עד המעלית.','right','0',535,1100),
+   s(down,'down','0',605,795),
+   s(atPool,'arrive','-1',575,740)]}];
  return {places:P,routes:R};
 }
-let S={settings:{phone:'',callee:'',apt:'75',rate:'0.85',shop:false},places:[],routes:[]};
+const VER=3;
+let S={ver:VER,settings:{phone:'',callee:'',apt:'75',rate:'0.85',shop:false},places:[],routes:[],voices:{}};
 async function load(){
  const d=await get('state');
- if(d&&d.places){S=d;S.settings=Object.assign({phone:'',callee:'',apt:'75',rate:'0.85',shop:false},S.settings)}
+ if(d&&d.places){S=d;S.settings=Object.assign({phone:'',callee:'',apt:'75',rate:'0.85',shop:false},S.settings);S.voices=S.voices||{};
+  if((S.ver||1)<VER){const nd=drafts(S.settings.apt||'75');for(const r of nd.routes){const ex=S.routes.find(x=>x.from===r.from&&x.to===r.to);if(ex&&ex.steps.every(x=>x.draft))ex.steps=r.steps}S.ver=VER;await save()}}
  else{Object.assign(S,drafts('75'));await save()}
 }
 const save=()=>put('state',JSON.parse(JSON.stringify(S)));
@@ -264,16 +270,37 @@ document.querySelectorAll('#callBtn,.callLink').forEach(a=>a.addEventListener('c
 /* ---------- speech ---------- */
 let audioEl=null;
 function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}if(audioEl){audioEl.pause();audioEl=null}}
-function heVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/^(he|iw)/i.test(x.lang))}catch(e){}}
-try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function heVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^(he|iw)/i.test(x.lang));return v.find(x=>x.localService)||v[0]}catch(e){}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+/* Hebrew numbers (feminine counting, as said for apartment/floor numbers) */
+const U=['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע'],T=['','עשר','עשרים','שלושים','ארבעים','חמישים','שישים','שבעים','שמונים','תשעים'];
+const TEEN=['עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה'];
+function heNum(n){if(n<0)return 'מינוס '+heNum(-n);if(n<10)return U[n];if(n<20)return TEEN[n-10];if(n<100)return T[Math.floor(n/10)]+(n%10?' ו'+U[n%10]:'');
+ if(n<1000){const h=Math.floor(n/100),r=n%100;const hw=h===1?'מאה':h===2?'מאתיים':U[h]+' מאות';return hw+(r?(r<20||r%10===0?' ו':' ')+heNum(r):'')}return String(n).split('').map(d=>U[+d]).join(' ')}
+/* Vowel marks for words a Hebrew voice may read in the feminine or the wrong form. Always masculine. */
+const NIQ={'פנה':'פְּנֵה','לך':'לֵךְ','עבור':'עֲבֹר','רד':'רֵד','עלה':'עֲלֵה','צא':'צֵא','לחץ':'לְחַץ','המשך':'הַמְשֵׁךְ','הגעת':'הִגַּעְתָּ','אתה':'אַתָּה','נכנסת':'נִכְנַסְתָּ','שלך':'שֶׁלְּךָ','לפניך':'לְפָנֶיךָ','מולך':'מוּלְךָ','אותך':'אוֹתְךָ','ממך':'מִמְּךָ','תתקשר':'תִּתְקַשֵּׁר','רואה':'רוֹאֶה','איפה':'אֵיפֹה','ישר':'יָשָׁר','חזור':'חֲזֹר','עצור':'עֲצֹר','שב':'שֵׁב','חכה':'חַכֵּה','תלחץ':'תִּלְחַץ','תפנה':'תִּפְנֶה','תלך':'תֵּלֵךְ','עולים':'עוֹלִים','יורדים':'יוֹרְדִים','שמאלה':'שְׂמֹאלָה','ימינה':'יָמִינָה','הלובי':'הַלּוֹבִּי','לובי':'לוֹבִּי','מינוס':'מִינוּס','המעלית':'הַמַּעֲלִית'};
+function toSpeech(t){
+ t=String(t).replace(/(^|[^\d])-(\d+)/g,(m,a,d)=>a+'מינוס '+heNum(+d)).replace(/\d+/g,d=>heNum(+d));
+ t=t.replace(/[A-Za-z]+/g,' ');
+ return t.replace(/[א-ת]+/g,w=>{if(NIQ[w])return NIQ[w];const p=w[0];if('ווה'.includes(p)&&NIQ[w.slice(1)])return p+NIQ[w.slice(1)];return w});
+}
 function speak(t){
  stopSpeech();
- try{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';const v=heVoice();if(v)u.voice=v;u.rate=+S.settings.rate||0.85;speechSynthesis.speak(u)}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(toSpeech(t));u.lang='he-IL';const v=heVoice();if(v)u.voice=v;u.rate=+S.settings.rate||0.85;speechSynthesis.speak(u)}catch(e){}
+}
+const norm=t=>String(t||'').trim().replace(/\s+/g,' ');
+function playBlobUrl(u,fallback){audioEl=new Audio(u);audioEl.play().catch(fallback)}
+/* family voice first, then the phone's Hebrew voice */
+async function speakText(t){
+ stopSpeech();
+ const id=S.voices&&S.voices[norm(t)];
+ if(id){const u=await media(id);if(u)return playBlobUrl(u,()=>speak(t))}
+ speak(t);
 }
 async function sayStep(st){
  stopSpeech();
- if(st.audio){const u=await media(st.audio);if(u){audioEl=new Audio(u);audioEl.play().catch(()=>speak(st.text));return}}
- speak(st.text);
+ if(st.audio){const u=await media(st.audio);if(u)return playBlobUrl(u,()=>speakText(st.text))}
+ speakText(st.text);
 }
 
 /* ---------- location ---------- */
@@ -327,7 +354,7 @@ let cur={route:null,i:0};
 async function startDest(dest){
  const target=destOf(dest);if(!target)return;
  const cands=S.routes.filter(r=>r.to===target.id&&r.steps.length);
- if(!cands.length){toast('הדרך הזאת עוד לא מוכנה. לחץ על "תתקשר".',4000);speak('הדרך הזאת עוד לא מוכנה. לחץ על הכפתור האדום כדי להתקשר.');return}
+ if(!cands.length){toast('הדרך הזאת עוד לא מוכנה. לחץ על "תתקשר".',4000);speakText('הדרך הזאת עוד לא מוכנה. לחץ על הכפתור האדום כדי להתקשר.');return}
  if(cands.length===1)return run(cands[0]);
  toast('רגע, בודק איפה אתה…',3000);
  const me=await locate();
@@ -346,9 +373,10 @@ async function askWhere(cands){
   const b=document.createElement('button');b.className='choice';
   b.innerHTML='<div class="pic"'+(u?' style="background-image:url('+u+')"':'')+'>'+(u?'':ICON.pin)+'</div><span>'+esc(p.name)+'</span>';
   b.onclick=()=>run(r);box.appendChild(b)}
- show('whereView');speak('איפה אתה עכשיו? לחץ על התמונה של המקום שאתה רואה.');
+ show('whereView');speakText('איפה אתה עכשיו? לחץ על התמונה של המקום שאתה רואה.');
 }
 function run(r){cur={route:r,i:0};show('stepView');renderStep()}
+const DONE={room:'הגעת הביתה!',pool:'הגעת לבריכה!',shop:'הגעת למינימרקט!'};
 let rtok=0;
 async function renderStep(){
  const tok=++rtok;const r=cur.route,st=r.steps[cur.i],ph=$('photo');
@@ -365,7 +393,7 @@ async function renderStep(){
  $('nextBtn').textContent=last?'הגעתי':'הבא';
  sayStep(st);
 }
-$('nextBtn').onclick=()=>{const r=cur.route;if(cur.i<r.steps.length-1){cur.i++;renderStep()}else{const d=place(r.to);const t=d.dest==='room'?'הגעת הביתה!':'הגעת ל'+d.name.replace(/^ה/,'ה')+'!';$('doneText').textContent=t;show('doneView');speak(t)}};
+$('nextBtn').onclick=()=>{const r=cur.route;if(cur.i<r.steps.length-1){cur.i++;renderStep()}else{const d=place(r.to);const t=DONE[d.dest]||'הגעת!';$('doneText').textContent=t;show('doneView');speakText(t)}};
 $('prevBtn').onclick=()=>{if(cur.i>0){cur.i--;renderStep()}};
 $('againBtn').onclick=()=>sayStep(cur.route.steps[cur.i]);
 document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>startDest(b.dataset.dest));
@@ -378,7 +406,19 @@ document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>startDest(b.da
  b.addEventListener('click',()=>toast('יש להחזיק את הכפתור לחוץ'));}
 function openFam(){renderFam();show('famView');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 function opts(sel,list,val){sel.innerHTML=list.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===val?' selected':'')+'>'+esc(p.name)+'</option>').join('')}
+const APP_PHRASES=['איפה אתה עכשיו? לחץ על התמונה של המקום שאתה רואה.','הגעת הביתה!','הגעת לבריכה!','הגעת למינימרקט!','הדרך הזאת עוד לא מוכנה. לחץ על הכפתור האדום כדי להתקשר.'];
+function allPhrases(){const set=new Set();S.routes.forEach(r=>r.steps.forEach(x=>x.text&&set.add(norm(x.text))));APP_PHRASES.forEach(t=>set.add(t));return [...set]}
+function renderVoices(){
+ const box=$('voiceList');box.innerHTML='';
+ allPhrases().forEach(t=>{const has=!!S.voices[t];const el=document.createElement('div');el.className='item';
+  el.innerHTML='<div class="tx"><b>'+esc(t)+'</b>'+(has?'✓ הוקלט':'<span class="muted">קול הטלפון</span>')+'</div><div class="ctl"><button data-r>'+(has?'הקלט מחדש':'הקלט')+'</button>'+(has?'<button data-p>השמע</button><button data-x>מחק</button>':'<button data-p>השמע</button>')+'</div>';
+  const rb=el.querySelector('[data-r]');rb.onclick=()=>recordToggle(rb,async b=>{S.voices[t]=await storeBlob(b);await save();renderVoices()});
+  el.querySelector('[data-p]').onclick=()=>speakText(t);
+  const xb=el.querySelector('[data-x]');if(xb)xb.onclick=async()=>{delete S.voices[t];await save();renderVoices()};
+  box.appendChild(el)});
+}
 async function renderFam(){
+ renderVoices();
  const st=S.settings;$('setPhone').value=st.phone;$('setCallee').value=st.callee;$('setApt').value=st.apt;$('setRate').value=st.rate;$('setShop').checked=!!st.shop;
  opts($('recFrom'),S.places,'lobby');opts($('recTo'),S.places.filter(p=>p.dest),'room');
  const rl=$('routeList');rl.innerHTML='';
@@ -394,7 +434,7 @@ async function renderFam(){
   el.querySelector('[data-e]').onclick=()=>editPlace(p);pl.appendChild(el)}
 }
 $('saveSet').onclick=async()=>{Object.assign(S.settings,{phone:$('setPhone').value.trim(),callee:$('setCallee').value.trim(),apt:$('setApt').value.trim(),rate:$('setRate').value,shop:$('setShop').checked});await save();renderHome();toast('נשמר')};
-$('testVoice').onclick=()=>{S.settings.rate=$('setRate').value;speak('שלום איציק. אני אעזור לך להגיע לחדר.');if(!heVoice())toast('לא נמצא קול עברי בטלפון. אפשר להתקין "קול עברי" בהגדרות > המרת טקסט לדיבור, או להקליט קול לכל שלב.',7000)};
+$('testVoice').onclick=()=>{S.settings.rate=$('setRate').value;speak('שלום איציק. אני אעזור לך להגיע הביתה.');if(!heVoice())toast('לא נמצא קול עברי בטלפון. בהגדרות הטלפון: נגישות > המרת טקסט לדיבור > שפה: עברית. או להקליט את המשפטים בקול המשפחה.',8000)};
 
 /* ---------- photos & audio capture ---------- */
 function pickPhoto(){return new Promise(res=>{const i=$('camIn');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return res(null);res(await shrink(f))};i.click()})}
@@ -405,7 +445,7 @@ async function recordToggle(btn,onDone){
  if(recorder){recorder.stop();return}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(s);
   recorder.ondataavailable=e=>chunks.push(e.data);
-  recorder.onstop=async()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});recorder=null;btn.textContent='הקלט קול';onDone(b)};
+  const lbl=btn.textContent;recorder.onstop=async()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});recorder=null;btn.textContent=lbl;onDone(b)};
   recorder.start();btn.textContent='עצור הקלטה ●'}catch(e){toast('אין גישה למיקרופון')}}
 
 /* ---------- step editor sheet ---------- */
@@ -515,18 +555,20 @@ $('recDone').onclick=async()=>{const r=recRoute;delete r.oldDrafts;delete r.hint
 /* ---------- backup ---------- */
 const b64=b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});
 $('exportBtn').onclick=async()=>{
- toast('מכין גיבוי…');const ids=new Set();S.places.forEach(p=>p.photo&&ids.add(p.photo));S.routes.forEach(r=>r.steps.forEach(s=>{s.photo&&ids.add(s.photo);s.audio&&ids.add(s.audio)}));
+ toast('מכין גיבוי…');const ids=new Set();S.places.forEach(p=>p.photo&&ids.add(p.photo));S.routes.forEach(r=>r.steps.forEach(s=>{s.photo&&ids.add(s.photo);s.audio&&ids.add(s.audio)}));Object.values(S.voices||{}).forEach(id=>ids.add(id));
  const m={};for(const id of ids){const b=await get('m:'+id);if(b)m[id]=await b64(b)}
  const blob=new Blob([JSON.stringify({v:1,state:S,media:m})],{type:'application/json'});
  const name='matzpen-backup-'+new Date().toLocaleDateString('en-CA')+'.json';
  const file=new File([blob],name,{type:'application/json'});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'גיבוי מצפן'});return}}catch(e){if(e.name==='AbortError')return}
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'גיבוי הדרך הביתה'});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
 };
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.state||!d.state.places)throw 0;
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());
+ if(d.voices&&!d.state){for(const[t,u]of Object.entries(d.voices)){const b=await (await fetch(u)).blob();S.voices[norm(t)]=await storeBlob(b)}await save();renderFam();toast('הקולות נטענו');e.target.value='';return}
+ if(!d.state||!d.state.places)throw 0;
  for(const[id,u]of Object.entries(d.media||{})){const b=await (await fetch(u)).blob();await put('m:'+id,b)}
- S=d.state;await save();renderFam();renderHome();toast('הגיבוי נטען')}catch(err){toast('הקובץ לא תקין')}e.target.value=''};
+ S=d.state;S.voices=S.voices||{};await save();renderFam();renderHome();toast('הגיבוי נטען')}catch(err){toast('הקובץ לא תקין')}e.target.value=''};
 $('resetDrafts').onclick=async()=>{const d=drafts(S.settings.apt||'75');for(const r of d.routes){const ex=S.routes.find(x=>x.from===r.from&&x.to===r.to);if(!ex)S.routes.push(r);else if(ex.steps.every(s=>s.draft))ex.steps=r.steps}for(const p of d.places)if(!place(p.id))S.places.push(p);await save();renderFam();toast('הטיוטות הוחזרו לדרכים שעוד לא הוקלטו')};
 
 /* ---------- boot ---------- */
