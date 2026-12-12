@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מצפן</title>
+<meta name="theme-color" content="#0b5d63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#fff;--ink:#111;--home:#0b5d63;--pool:#1f5fbf;--shop:#8a4b0f;--help:#c62828;--soft:#eef3f3;--line:#d5dddd}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 system-ui,"Segoe UI",Arial,sans-serif;overflow-x:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:22px}
+button:focus-visible{outline:4px solid #f5b400;outline-offset:3px}
+.view{display:none;min-height:100vh;min-height:100dvh;flex-direction:column;padding:16px;gap:14px}
+.view.on{display:flex}
+h1{font-size:34px;line-height:1.1;margin:6px 0}
+h2{font-size:26px;margin:4px 0}
+.big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:38px;font-weight:800;padding:18px;min-height:120px;text-align:center}
+.big svg{width:64px;height:64px}
+.home{background:var(--home);flex:2}
+.pool{background:var(--pool)}
+.shop{background:var(--shop)}
+.help{background:var(--help);flex:0 0 auto;min-height:96px;font-size:30px;flex-direction:row}
+.help svg{width:44px;height:44px}
+.fam{align-self:center;background:none;color:#777;font-size:15px;padding:10px 18px;user-select:none;-webkit-user-select:none}
+/* step view */
+#stepView{padding:0;gap:0}
+.photo{position:relative;flex:1;min-height:42vh;background:#20282a;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.photo .arrow{position:relative;width:62%;max-width:300px;color:#fff;filter:drop-shadow(0 3px 8px #0008)}
+.photo.hasimg .arrow{position:absolute;bottom:10px;left:10px;width:110px;background:#0b5d63;border-radius:20px;padding:10px}
+.count{position:absolute;top:10px;right:10px;background:#000a;color:#fff;font-size:18px;padding:6px 14px;border-radius:30px}
+.say{padding:16px 18px 6px;font-size:32px;font-weight:700;line-height:1.25}
+.row{display:flex;gap:12px;padding:12px 16px}
+.row button{flex:1;min-height:92px;font-size:30px;font-weight:800}
+.next{background:var(--home);color:#fff;flex:2!important}
+.back{background:var(--soft)}
+.again{background:var(--soft);font-size:22px!important;min-height:64px!important}
+.stop{background:var(--soft);font-size:22px!important;min-height:64px!important}
+.helpmini{background:var(--help);color:#fff;font-size:22px!important;min-height:64px!important}
+/* where are you */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.choice{background:var(--soft);display:flex;flex-direction:column;overflow:hidden;padding:0;font-size:24px;font-weight:700;min-height:150px}
+.choice .pic{flex:1;min-height:110px;background:#20282a center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff}
+.choice .pic svg{width:60px;height:60px}
+.choice span{padding:10px}
+.arrived{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+.arrived svg{width:150px;height:150px;color:var(--home)}
+/* family */
+.fam-v{font-size:18px}
+.fam-v h1{font-size:28px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:16px;color:#444}
+input,select,textarea{font-size:18px;padding:12px;border:1px solid #aab;border-radius:12px;background:#fff;width:100%}
+textarea{min-height:84px}
+.btn{background:var(--home);color:#fff;padding:14px 18px;font-size:18px;font-weight:700;border-radius:14px;min-height:52px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.red{background:var(--help)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns .btn{flex:1 1 140px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px}
+.item .th{width:72px;height:72px;border-radius:10px;background:#20282a center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.item .th svg{width:40px;height:40px}
+.item .tx{flex:1;font-size:16px}
+.item .tx b{display:block;font-size:17px}
+.item .ctl{display:flex;flex-direction:column;gap:4px}
+.item .ctl button{background:var(--soft);font-size:16px;padding:6px 10px;border-radius:10px;min-width:44px;min-height:40px}
+.muted{color:#666;font-size:15px}
+.tag{display:inline-block;background:#fff3cd;color:#6b4e00;border-radius:8px;padding:1px 8px;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:14px;font-size:18px;display:none;z-index:9;max-width:90vw}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:8}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.preview{width:100%;max-height:40vh;object-fit:contain;border-radius:12px;background:#20282a}
+.rec{display:flex;gap:8px;align-items:center}
+@media (prefers-reduced-motion:no-preference){.next{transition:transform .1s}.next:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+
+<!-- Itzik home -->
+<section class="view on" id="homeView">
+  <button class="big home" data-dest="room"><span data-ico="home"></span><span id="roomLabel">לחדר שלי</span></button>
+  <button class="big pool" data-dest="pool"><span data-ico="pool"></span>לבריכה ולחוגים</button>
+  <button class="big shop" data-dest="shop" id="shopBtn"><span data-ico="cart"></span>למינימרקט</button>
+  <a class="big help" id="callBtn" href="#" style="text-decoration:none;border-radius:22px"><span data-ico="phone"></span><span id="callLabel">אני לא מוצא – תתקשר</span></a>
+  <button class="fam" id="famBtn">משפחה (לחיצה ארוכה)</button>
+</section>
+
+<!-- where are you -->
+<section class="view" id="whereView">
+  <h1>איפה אתה עכשיו?</h1>
+  <p style="margin:0;font-size:22px">לחץ על התמונה של המקום שאתה רואה</p>
+  <div class="choices" id="choices"></div>
+  <div class="row" style="padding:0"><button class="stop" data-act="home">חזרה</button><a class="helpmini callLink" href="#" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none">תתקשר</a></div>
+</section>
+
+<!-- step -->
+<section class="view" id="stepView">
+  <div class="photo" id="photo"><span class="count" id="count"></span></div>
+  <div class="say" id="say"></div>
+  <div class="row"><button class="back" id="prevBtn">חזור</button><button class="next" id="nextBtn">הבא</button></div>
+  <div class="row" style="padding-top:0"><button class="again" id="againBtn">תגיד שוב</button><button class="stop" data-act="home">למסך הראשי</button><a class="helpmini callLink" href="#" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none">תתקשר</a></div>
+</section>
+
+<!-- arrived -->
+<section class="view" id="doneView">
+  <div class="arrived"><span data-ico="check"></span><h1 id="doneText">הגעת!</h1></div>
+  <div class="row" style="padding:0"><button class="next" data-act="home" style="min-height:100px;font-size:32px;font-weight:800">סיום</button></div>
+</section>
+
+<!-- family -->
+<section class="view fam-v" id="famView">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h1>מצב משפחה</h1><button class="btn alt" data-act="home">יציאה</button></div>
+  <div class="card">
+    <h2>הקלטת דרך חדשה</h2>
+    <p class="muted" style="margin:0">הולכים בדרך עם הטלפון של איציק. בכל פנייה או מקום שכדאי לזהות לוחצים "צלם כאן", מצלמים את מה שרואים וכותבים משפט קצר. המיקום נשמר אוטומטית.</p>
+    <label>מאיפה מתחילים<select id="recFrom"></select></label>
+    <label>לאן הולכים<select id="recTo"></select></label>
+    <div class="btns"><button class="btn" id="recStart">התחל הקלטה</button></div>
+  </div>
+  <div class="card"><h2>הדרכים השמורות</h2><div class="list" id="routeList"></div></div>
+  <div class="card"><h2>מקומות התחלה</h2><p class="muted" style="margin:0">כשהמיקום לא ברור, איציק יראה את התמונות האלה וישאל "איפה אתה?".</p><div class="list" id="placeList"></div>
+    <div class="btns"><button class="btn alt" id="addPlace">הוסף מקום</button></div></div>
+  <div class="card">
+    <h2>הגדרות</h2>
+    <label>מספר טלפון לכפתור "תתקשר"<input id="setPhone" type="tel" inputmode="tel" placeholder="05X-XXXXXXX"></label>
+    <label>שם מי שמקבל את השיחה (לא חובה)<input id="setCallee" placeholder="למשל: ברק"></label>
+    <label>מספר הדירה<input id="setApt" inputmode="numeric"></label>
+    <label>מהירות הקול<select id="setRate"><option value="0.7">איטי מאוד</option><option value="0.85">איטי</option><option value="1">רגיל</option></select></label>
+    <label><span><input type="checkbox" id="setShop" style="width:auto"> להציג כפתור מינימרקט</span></label>
+    <div class="btns"><button class="btn" id="saveSet">שמור הגדרות</button><button class="btn alt" id="testVoice">בדיקת קול</button></div>
+  </div>
+  <div class="card">
+    <h2>גיבוי</h2>
+    <p class="muted" style="margin:0">הכל נשמר רק בטלפון הזה. כדאי לשמור גיבוי אחרי כל הקלטה (למשל לשלוח לעצמך בוואטסאפ).</p>
+    <div class="btns"><button class="btn alt" id="exportBtn">שמור קובץ גיבוי</button><button class="btn alt" id="importBtn">טען מגיבוי</button></div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <div class="btns"><button class="btn alt" id="resetDrafts">החזר את טיוטות הדרכים המקוריות</button></div>
+  </div>
+  <p class="muted">מצפן · גרסה 1</p>
+</section>
+
+<!-- recording -->
+<section class="view fam-v" id="recView">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 id="recTitle">הקלטה</h1><button class="btn alt" id="recDone">סיום</button></div>
+  <p class="muted" id="recInfo" style="margin:0"></p>
+  <button class="btn" id="snapBtn" style="min-height:110px;font-size:28px">צלם כאן</button>
+  <div class="list" id="recSteps"></div>
+</section>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- icons ---------- */
+const ICON={
+ home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>',
+ pool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 8h8M8 11h8"/></svg>',
+ cart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4H2V2h4.8l.9 2H21l-3 8H8.6l-.9 2H19v2H4.5l2.3-4.6z"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3.2L17 9"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+ straight:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 6 18 42h20v52h24V42h20z"/></svg>',
+ right:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M94 40 58 8v20H30a20 20 0 0 0-20 20v46h24V52h24v20z"/></svg>',
+ left:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M6 40 42 8v20h28a20 20 0 0 1 20 20v46H66V52H42v20z"/></svg>',
+ up:'<svg viewBox="0 0 100 100" fill="currentColor"><rect x="14" y="6" width="72" height="88" rx="8" fill="none" stroke="currentColor" stroke-width="7"/><path d="M50 18 28 46h44z"/><path d="M50 82 28 54h44z" opacity=".35"/></svg>',
+ down:'<svg viewBox="0 0 100 100" fill="currentColor"><rect x="14" y="6" width="72" height="88" rx="8" fill="none" stroke="currentColor" stroke-width="7"/><path d="M50 18 28 46h44z" opacity=".35"/><path d="M50 82 28 54h44z"/></svg>',
+ door:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M22 8h56v86H22z" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="64" cy="54" r="6"/></svg>',
+ arrive:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>'
+};
+const DIRS=[['straight','ישר'],['right','ימינה'],['left','שמאלה'],['up','מעלית למעלה'],['down','מעלית למטה'],['door','דלת / כניסה'],['arrive','הגעת']];
+document.querySelectorAll('[data-ico]').forEach(e=>e.innerHTML=ICON[e.dataset.ico]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=(t,ms=2500)=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- storage (IndexedDB, with memory fallback) ---------- */
+let DB=null;const MEM={};
+function openDB(){return new Promise(res=>{setTimeout(res,2500);try{const r=indexedDB.open('matzpen',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function get(k){return new Promise(res=>{if(!DB)return res(MEM[k]);const q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}
+function put(k,v){return new Promise(res=>{if(!DB){MEM[k]=v;return res()}const t=DB.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()})}
+function del(k){return new Promise(res=>{if(!DB){delete MEM[k];return res()}const t=DB.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}
+
+/* ---------- data model ----------
+ places: [{id,name,floor,photo?,lat?,lng?}]   destinations are places with dest: room|pool|shop
+ routes: [{id,from,to,steps:[{id,text,dir,floor,photo?,audio?,lat?,lng?,acc?,draft?}]}]
+ photo/audio stored as separate keys "m:<id>" (Blob)            */
+const FLOOR={'0':'קומת כניסה','-1':'קומה מינוס 1'};
+function drafts(apt){
+ const P=[
+  {id:'lobby',name:'הכניסה הראשית והלובי',floor:'0'},
+  {id:'room',name:'הדירה שלי',floor:'0',dest:'room'},
+  {id:'pool',name:'הבריכה והחוגים',floor:'-1',dest:'pool'},
+  {id:'shop',name:'המינימרקט',floor:'0',dest:'shop'}];
+ const s=(text,dir,floor)=>({id:uid(),text,dir,floor,draft:true});
+ const R=[
+  {id:'lobby-room',from:'lobby',to:'room',steps:[
+   s('נכנסת בכניסה הראשית. פנה ימינה.','right','0'),
+   s('לך ישר במסדרון. עבור את פינת הישיבה.','straight','0'),
+   s('המשך ישר עד המעליות והמדרגות.','straight','0'),
+   s('ליד המעליות, פנה ימינה למסדרון הקטן.','right','0'),
+   s('דירה '+apt+' נמצאת כאן, בצד ימין. הגעת הביתה!','arrive','0')]},
+  {id:'pool-room',from:'pool',to:'room',steps:[
+   s('לך אל המעלית.','straight','-1'),
+   s('במעלית, לחץ על הכפתור אפס. זו קומת הכניסה.','up','-1'),
+   s('צא מהמעלית. המסדרון של הדירה קרוב.','door','0'),
+   s('פנה למסדרון הקטן של הדירות שבעים עד שבעים וחמש.','right','0'),
+   s('דירה '+apt+'. הגעת הביתה!','arrive','0')]},
+  {id:'room-pool',from:'room',to:'pool',steps:[
+   s('צא מהדירה. לך אל המעליות שליד המקלט.','straight','0'),
+   s('במעלית, לחץ על מינוס אחת.','down','0'),
+   s('צא מהמעלית. הבריכה לפניך. החוגים וחדר הכושר באותה קומה.','arrive','-1')]},
+  {id:'lobby-pool',from:'lobby',to:'pool',steps:[
+   s('מהכניסה הראשית, פנה ימינה ולך ישר עד המעליות.','right','0'),
+   s('במעלית, לחץ על מינוס אחת.','down','0'),
+   s('צא מהמעלית. הבריכה לפניך. החוגים וחדר הכושר באותה קומה.','arrive','-1')]}];
+ return {places:P,routes:R};
+}
+let S={settings:{phone:'',callee:'',apt:'75',rate:'0.85',shop:false},places:[],routes:[]};
+async function load(){
+ const d=await get('state');
+ if(d&&d.places){S=d;S.settings=Object.assign({phone:'',callee:'',apt:'75',rate:'0.85',shop:false},S.settings)}
+ else{Object.assign(S,drafts('75'));await save()}
+}
+const save=()=>put('state',JSON.parse(JSON.stringify(S)));
+const place=id=>S.places.find(p=>p.id===id);
+const destOf=k=>S.places.find(p=>p.dest===k);
+const urls={};
+async function media(id){if(!id)return null;if(urls[id])return urls[id];const b=await get('m:'+id);if(!b)return null;return urls[id]=URL.createObjectURL(b)}
+
+/* ---------- navigation ---------- */
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));window.scrollTo(0,0);if(v!=='stepView')stopSpeech()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&a.dataset.act==='home'){renderHome();show('homeView')}});
+
+function renderHome(){
+ const st=S.settings;
+ $('roomLabel').textContent='לחדר שלי'+(st.apt?' ('+st.apt+')':'');
+ $('shopBtn').style.display=st.shop?'':'none';
+ const lbl=st.callee?'אני לא מוצא – תתקשר ל'+st.callee:'אני לא מוצא – תתקשר';
+ $('callLabel').textContent=lbl;
+ const href=st.phone?'tel:'+st.phone.replace(/[^\d+]/g,''):'#';
+ document.querySelectorAll('#callBtn,.callLink').forEach(a=>a.href=href);
+}
+document.querySelectorAll('#callBtn,.callLink').forEach(a=>a.addEventListener('click',e=>{if(!S.settings.phone){e.preventDefault();toast('עוד לא הוגדר מספר טלפון (במצב משפחה)')}}));
+
+/* ---------- speech ---------- */
+let audioEl=null;
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}if(audioEl){audioEl.pause();audioEl=null}}
+function heVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/^(he|iw)/i.test(x.lang))}catch(e){}}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function speak(t){
+ stopSpeech();
+ try{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';const v=heVoice();if(v)u.voice=v;u.rate=+S.settings.rate||0.85;speechSynthesis.speak(u)}catch(e){}
+}
+async function sayStep(st){
+ stopSpeech();
+ if(st.audio){const u=await media(st.audio);if(u){audioEl=new Audio(u);audioEl.play().catch(()=>speak(st.text));return}}
+ speak(st.text);
+}
+
+/* ---------- location ---------- */
+function locate(ms=7000){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+ setTimeout(()=>fin(null),ms+500);
+ navigator.geolocation.getCurrentPosition(p=>fin({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),()=>fin(null),{enableHighAccuracy:true,timeout:ms,maximumAge:5000})})}
+function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function placePos(p){if(p.lat!=null)return p;for(const r of S.routes){if(r.from===p.id){const s=r.steps.find(x=>x.lat!=null);if(s)return s}}return null}
+
+/* ---------- guide flow ---------- */
+let cur={route:null,i:0};
+async function startDest(dest){
+ const target=destOf(dest);if(!target)return;
+ const cands=S.routes.filter(r=>r.to===target.id&&r.steps.length);
+ if(!cands.length){toast('הדרך הזאת עוד לא מוכנה. לחץ על "תתקשר".',4000);speak('הדרך הזאת עוד לא מוכנה. לחץ על הכפתור האדום כדי להתקשר.');return}
+ if(cands.length===1)return run(cands[0]);
+ toast('רגע, בודק איפה אתה…',3000);
+ const me=await locate();
+ if(me){
+  const sc=cands.map(r=>{const p=placePos(place(r.from));return{r,f:place(r.from).floor,d:p?dist(me,p):Infinity}}).sort((a,b)=>a.d-b.d);
+  const best=sc[0],lim=Math.max(20,me.acc||0);
+  const clash=sc.slice(1).some(x=>x.d<best.d+20&&x.f!==best.f);
+  const close=sc.slice(1).some(x=>x.d<best.d+12);
+  if(best.d<=lim&&!clash&&!close)return run(best.r);
+ }
+ askWhere(cands);
+}
+async function askWhere(cands){
+ const box=$('choices');box.innerHTML='';
+ for(const r of cands){const p=place(r.from);const u=await media(p.photo||(r.steps[0]&&r.steps[0].photo));
+  const b=document.createElement('button');b.className='choice';
+  b.innerHTML='<div class="pic"'+(u?' style="background-image:url('+u+')"':'')+'>'+(u?'':ICON.pin)+'</div><span>'+esc(p.name)+'</span>';
+  b.onclick=()=>run(r);box.appendChild(b)}
+ show('whereView');speak('איפה אתה עכשיו? לחץ על התמונה של המקום שאתה רואה.');
+}
+function run(r){cur={route:r,i:0};show('stepView');renderStep()}
+async function renderStep(){
+ const r=cur.route,st=r.steps[cur.i],ph=$('photo');
+ ph.querySelectorAll('img,.arrow').forEach(e=>e.remove());
+ const u=await media(st.photo);
+ ph.classList.toggle('hasimg',!!u);
+ if(u){const im=document.createElement('img');im.src=u;im.alt='';ph.prepend(im)}
+ const a=document.createElement('div');a.className='arrow';a.innerHTML=ICON[st.dir]||ICON.straight;ph.appendChild(a);
+ $('count').textContent='שלב '+(cur.i+1)+' מתוך '+r.steps.length;
+ $('say').textContent=st.text;
+ $('prevBtn').style.visibility=cur.i?'visible':'hidden';
+ const last=cur.i===r.steps.length-1;
+ $('nextBtn').textContent=last?'הגעתי':'הבא';
+ sayStep(st);
+}
+$('nextBtn').onclick=()=>{const r=cur.route;if(cur.i<r.steps.length-1){cur.i++;renderStep()}else{const d=place(r.to);const t=d.dest==='room'?'הגעת הביתה!':'הגעת ל'+d.name.replace(/^ה/,'ה')+'!';$('doneText').textContent=t;show('doneView');speak(t)}};
+$('prevBtn').onclick=()=>{if(cur.i>0){cur.i--;renderStep()}};
+$('againBtn').onclick=()=>sayStep(cur.route.steps[cur.i]);
+document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>startDest(b.dataset.dest));
+
+/* ---------- family mode (long press) ---------- */
+{let t;const b=$('famBtn');
+ const go=()=>{t=setTimeout(()=>{openFam()},1500)},no=()=>clearTimeout(t);
+ b.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,no));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('click',()=>toast('יש להחזיק את הכפתור לחוץ'));}
+function openFam(){renderFam();show('famView');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+function opts(sel,list,val){sel.innerHTML=list.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===val?' selected':'')+'>'+esc(p.name)+'</option>').join('')}
+async function renderFam(){
+ const st=S.settings;$('setPhone').value=st.phone;$('setCallee').value=st.callee;$('setApt').value=st.apt;$('setRate').value=st.rate;$('setShop').checked=!!st.shop;
+ opts($('recFrom'),S.places,'lobby');opts($('recTo'),S.places.filter(p=>p.dest),'room');
+ const rl=$('routeList');rl.innerHTML='';
+ for(const r of S.routes){const f=place(r.from),t=place(r.to);if(!f||!t)continue;
+  const nPh=r.steps.filter(s=>s.photo).length,nD=r.steps.filter(s=>s.draft).length;
+  const el=document.createElement('div');el.className='item';
+  el.innerHTML='<div class="tx"><b>'+esc(f.name)+' ← '+esc(t.name)+'</b>'+r.steps.length+' שלבים · '+nPh+' עם תמונה'+(nD?' · <span class="tag">'+nD+' טיוטה</span>':'')+'</div><div class="ctl"><button data-e>עריכה</button><button data-t>נסה</button></div>';
+  el.querySelector('[data-e]').onclick=()=>editRoute(r);el.querySelector('[data-t]').onclick=()=>run(r);rl.appendChild(el)}
+ if(!S.routes.length)rl.innerHTML='<p class="muted">אין עדיין דרכים.</p>';
+ const pl=$('placeList');pl.innerHTML='';
+ for(const p of S.places){const u=await media(p.photo);const el=document.createElement('div');el.className='item';
+  el.innerHTML='<div class="th"'+(u?' style="background-image:url('+u+')"':'')+'>'+(u?'':ICON.pin)+'</div><div class="tx"><b>'+esc(p.name)+'</b>'+esc(FLOOR[p.floor]||p.floor)+(p.dest?' · יעד':'')+'</div><div class="ctl"><button data-e>עריכה</button></div>';
+  el.querySelector('[data-e]').onclick=()=>editPlace(p);pl.appendChild(el)}
+}
+$('saveSet').onclick=async()=>{Object.assign(S.settings,{phone:$('setPhone').value.trim(),callee:$('setCallee').value.trim(),apt:$('setApt').value.trim(),rate:$('setRate').value,shop:$('setShop').checked});await save();renderHome();toast('נשמר')};
+$('testVoice').onclick=()=>{S.settings.rate=$('setRate').value;speak('שלום איציק. אני אעזור לך להגיע לחדר.');if(!heVoice())toast('לא נמצא קול עברי בטלפון. אפשר להתקין "קול עברי" בהגדרות > המרת טקסט לדיבור, או להקליט קול לכל שלב.',7000)};
+
+/* ---------- photos & audio capture ---------- */
+function pickPhoto(){return new Promise(res=>{const i=$('camIn');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return res(null);res(await shrink(f))};i.click()})}
+function shrink(file){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b),'image/jpeg',0.8)};img.onerror=()=>res(file);img.src=u})}
+async function storeBlob(b){const id=uid();await put('m:'+id,b);return id}
+let recorder=null,chunks=[];
+async function recordToggle(btn,onDone){
+ if(recorder){recorder.stop();return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(s);
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=async()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});recorder=null;btn.textContent='הקלט קול';onDone(b)};
+  recorder.start();btn.textContent='עצור הקלטה ●'}catch(e){toast('אין גישה למיקרופון')}}
+
+/* ---------- step editor sheet ---------- */
+function sheet(html){$('sheet').innerHTML=html;$('modal').classList.add('on')}
+function closeSheet(){$('modal').classList.remove('on');stopSpeech()}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeSheet()});
+async function editStep(st,onSave,onDelete){
+ const tmp=Object.assign({},st);
+ const draw=async()=>{
+  const u=await media(tmp.photo),a=tmp.audio;
+  sheet('<h2>שלב</h2>'+(u?'<img class="preview" src="'+u+'" alt="">':'<p class="muted">אין תמונה</p>')+
+  '<div class="btns"><button class="btn alt" id="sPh">'+(u?'צלם מחדש':'צלם')+'</button></div>'+
+  '<label>מה לומר לאיציק (משפט קצר וברור)<textarea id="sTx">'+esc(tmp.text)+'</textarea></label>'+
+  '<label>חץ<select id="sDir">'+DIRS.map(d=>'<option value="'+d[0]+'"'+(d[0]===tmp.dir?' selected':'')+'>'+d[1]+'</option>').join('')+'</select></label>'+
+  '<label>קומה<select id="sFl"><option value="0">קומת כניסה</option><option value="-1">קומה מינוס 1</option></select></label>'+
+  '<div class="rec"><button class="btn alt" id="sRec">הקלט קול</button>'+(a?'<button class="btn alt" id="sPlay">השמע</button><button class="btn alt" id="sDelA">מחק קול</button>':'')+'</div>'+
+  '<p class="muted" style="margin:0">'+(a?'יושמע הקול שהוקלט.':'ללא הקלטה – הטלפון יקריא את המשפט.')+(tmp.lat!=null?' · מיקום נשמר (±'+Math.round(tmp.acc||0)+' מ\')':'')+'</p>'+
+  '<div class="btns"><button class="btn alt" id="sLoc">עדכן מיקום לכאן</button></div>'+
+  '<div class="btns"><button class="btn" id="sSave">שמור</button><button class="btn alt" id="sCancel">ביטול</button>'+(onDelete?'<button class="btn red" id="sDel">מחק שלב</button>':'')+'</div>');
+  $('sFl').value=tmp.floor||'0';
+  const keep=()=>{tmp.text=$('sTx').value.trim();tmp.dir=$('sDir').value;tmp.floor=$('sFl').value};
+  $('sPh').onclick=async()=>{keep();const b=await pickPhoto();if(b){tmp.photo=await storeBlob(b);draw()}};
+  $('sRec').onclick=e=>{keep();recordToggle(e.target,async b=>{tmp.audio=await storeBlob(b);draw()})};
+  if(a){$('sPlay').onclick=async()=>{const u=await media(tmp.audio);if(u)new Audio(u).play()};$('sDelA').onclick=()=>{keep();tmp.audio=null;draw()}}
+  $('sLoc').onclick=async()=>{keep();toast('מאתר מיקום…');const p=await locate(10000);if(p){Object.assign(tmp,p);draw()}else toast('לא הצלחתי לקבל מיקום')};
+  $('sSave').onclick=async()=>{keep();if(!tmp.text){toast('צריך לכתוב משפט');return}tmp.draft=false;Object.assign(st,tmp);await onSave(st);closeSheet()};
+  $('sCancel').onclick=closeSheet;
+  if(onDelete)$('sDel').onclick=async()=>{await onDelete();closeSheet()};
+ };
+ draw();
+}
+
+/* ---------- route editor ---------- */
+async function editRoute(r){
+ const f=place(r.from),t=place(r.to);
+ const items=await Promise.all(r.steps.map(async(s,i)=>{const u=await media(s.photo);return '<div class="item"><div class="th"'+(u?' style="background-image:url('+u+')"':'')+'>'+(u?'':ICON[s.dir]||'')+'</div><div class="tx"><b>'+(i+1)+'. '+esc(s.text)+'</b>'+esc(FLOOR[s.floor]||'')+(s.draft?' <span class="tag">טיוטה</span>':'')+(s.audio?' · קול':'')+'</div><div class="ctl"><button data-i="'+i+'" data-k="e">ערוך</button><button data-i="'+i+'" data-k="u" aria-label="הזז למעלה">▲</button><button data-i="'+i+'" data-k="d" aria-label="הזז למטה">▼</button></div></div>'}));
+ sheet('<h2>'+esc(f.name)+' ← '+esc(t.name)+'</h2><div class="list">'+items.join('')+'</div><div class="btns"><button class="btn" id="rAdd">הוסף שלב בסוף</button><button class="btn alt" id="rRec">המשך הקלטה בהליכה</button></div><div class="btns"><button class="btn alt" id="rClose">סגור</button><button class="btn red" id="rDel">מחק דרך</button></div>');
+ $('sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i,k=b.dataset.k;
+  if(k==='e')return editStep(r.steps[i],async()=>{await save();editRoute(r)},async()=>{r.steps.splice(i,1);await save();editRoute(r)});
+  const j=k==='u'?i-1:i+1;if(j<0||j>=r.steps.length)return;[r.steps[i],r.steps[j]]=[r.steps[j],r.steps[i]];await save();editRoute(r)});
+ $('rAdd').onclick=()=>{const s={id:uid(),text:'',dir:'straight',floor:(r.steps.at(-1)||{}).floor||'0'};editStep(s,async st=>{r.steps.push(st);await save();editRoute(r)})};
+ $('rRec').onclick=()=>{closeSheet();startRec(r)};
+ $('rClose').onclick=()=>{closeSheet();renderFam()};
+ $('rDel').onclick=async()=>{if($('rDel').dataset.sure){S.routes=S.routes.filter(x=>x!==r);await save();closeSheet();renderFam()}else{$('rDel').dataset.sure=1;$('rDel').textContent='לחץ שוב למחיקה'}};
+}
+function editPlace(p){
+ const tmp=Object.assign({},p);
+ const draw=async()=>{const u=await media(tmp.photo);
+  sheet('<h2>מקום</h2>'+(u?'<img class="preview" src="'+u+'" alt="">':'<p class="muted">אין תמונה. צלמו משהו שאיציק יזהה מיד במקום הזה.</p>')+
+  '<div class="btns"><button class="btn alt" id="pPh">צלם</button><button class="btn alt" id="pLoc">שמור מיקום לכאן</button></div>'+
+  '<label>שם<input id="pNm" value="'+esc(tmp.name)+'"></label><label>קומה<select id="pFl"><option value="0">קומת כניסה</option><option value="-1">קומה מינוס 1</option></select></label>'+
+  '<p class="muted" style="margin:0">'+(tmp.lat!=null?'מיקום נשמר (±'+Math.round(tmp.acc||0)+' מ\')':'אין מיקום – ילקח מהשלב הראשון של הדרך')+'</p>'+
+  '<div class="btns"><button class="btn" id="pSave">שמור</button><button class="btn alt" id="pX">ביטול</button>'+(!p.dest&&S.places.includes(p)?'<button class="btn red" id="pDel">מחק</button>':'')+'</div>');
+  $('pFl').value=tmp.floor||'0';
+  const keep=()=>{tmp.name=$('pNm').value.trim()||tmp.name;tmp.floor=$('pFl').value};
+  $('pPh').onclick=async()=>{keep();const b=await pickPhoto();if(b){tmp.photo=await storeBlob(b);draw()}};
+  $('pLoc').onclick=async()=>{keep();toast('מאתר מיקום…');const q=await locate(10000);if(q){Object.assign(tmp,q);draw()}else toast('לא הצלחתי לקבל מיקום')};
+  $('pSave').onclick=async()=>{keep();Object.assign(p,tmp);if(!S.places.includes(p))S.places.push(p);await save();closeSheet();renderFam()};
+  $('pX').onclick=closeSheet;
+  const d=$('pDel');if(d)d.onclick=async()=>{S.places=S.places.filter(x=>x!==p);S.routes=S.routes.filter(r=>r.from!==p.id);await save();closeSheet();renderFam()};
+ };draw();
+}
+$('addPlace').onclick=()=>editPlace({id:uid(),name:'מקום חדש',floor:'0'});
+
+/* ---------- recording mode ---------- */
+let recRoute=null;
+$('recStart').onclick=async()=>{
+ const from=$('recFrom').value,to=$('recTo').value;if(from===to){toast('ההתחלה והיעד זהים');return}
+ let r=S.routes.find(x=>x.from===from&&x.to===to);
+ if(r&&r.steps.length&&!r.steps.every(s=>s.draft)){if(!$('recStart').dataset.sure){$('recStart').dataset.sure=1;$('recStart').textContent='כבר קיימת דרך כזו. לחץ שוב כדי להקליט מחדש';return}}
+ $('recStart').dataset.sure='';$('recStart').textContent='התחל הקלטה';
+ const old=r?r.steps:[];
+ if(!r){r={id:uid(),from,to,steps:[]};S.routes.push(r)}
+ r.oldDrafts=old.filter(s=>s.draft).map(s=>s.text);r.steps=[];await save();startRec(r);
+};
+function startRec(r){recRoute=r;$('recTitle').textContent=place(r.from).name+' ← '+place(r.to).name;renderRec();show('recView');locate(3000)}
+async function renderRec(){
+ const r=recRoute,hint=(r.oldDrafts||[])[r.steps.length];
+ $('recInfo').textContent=r.steps.length?'נשמרו '+r.steps.length+' שלבים. לכו לנקודה הבאה ולחצו "צלם כאן".':'עמדו בנקודת ההתחלה, מול הכיוון שצריך ללכת, ולחצו "צלם כאן".';
+ const items=await Promise.all(r.steps.map(async(s,i)=>{const u=await media(s.photo);return '<div class="item"><div class="th"'+(u?' style="background-image:url('+u+')"':'')+'></div><div class="tx"><b>'+(i+1)+'. '+esc(s.text)+'</b></div><div class="ctl"><button data-i="'+i+'">ערוך</button></div></div>'}));
+ $('recSteps').innerHTML=items.reverse().join('');
+ $('recSteps').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;editStep(r.steps[i],async()=>{await save();renderRec()},async()=>{r.steps.splice(i,1);await save();renderRec()})});
+ recRoute.hint=hint;
+}
+$('snapBtn').onclick=async()=>{
+ const r=recRoute;const locP=locate(10000);
+ const b=await pickPhoto();if(!b)return;
+ const s={id:uid(),text:r.hint||'',dir:'straight',floor:(r.steps.at(-1)||{}).floor||place(r.from).floor,photo:await storeBlob(b)};
+ const p=await locP;if(p)Object.assign(s,p);
+ editStep(s,async st=>{r.steps.push(st);await save();renderRec()});
+};
+$('recDone').onclick=async()=>{const r=recRoute;delete r.oldDrafts;delete r.hint;
+ if(r.steps.length&&r.steps.at(-1).dir!=='arrive')toast('טיפ: בשלב האחרון כדאי לבחור חץ "הגעת"',4000);
+ if(!r.steps.length)S.routes=S.routes.filter(x=>x!==r);
+ await save();renderFam();show('famView')};
+
+/* ---------- backup ---------- */
+const b64=b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});
+$('exportBtn').onclick=async()=>{
+ toast('מכין גיבוי…');const ids=new Set();S.places.forEach(p=>p.photo&&ids.add(p.photo));S.routes.forEach(r=>r.steps.forEach(s=>{s.photo&&ids.add(s.photo);s.audio&&ids.add(s.audio)}));
+ const m={};for(const id of ids){const b=await get('m:'+id);if(b)m[id]=await b64(b)}
+ const blob=new Blob([JSON.stringify({v:1,state:S,media:m})],{type:'application/json'});
+ const name='matzpen-backup-'+new Date().toLocaleDateString('en-CA')+'.json';
+ const file=new File([blob],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'גיבוי מצפן'});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.state||!d.state.places)throw 0;
+ for(const[id,u]of Object.entries(d.media||{})){const b=await (await fetch(u)).blob();await put('m:'+id,b)}
+ S=d.state;await save();renderFam();renderHome();toast('הגיבוי נטען')}catch(err){toast('הקובץ לא תקין')}e.target.value=''};
+$('resetDrafts').onclick=async()=>{const d=drafts(S.settings.apt||'75');for(const r of d.routes){const ex=S.routes.find(x=>x.from===r.from&&x.to===r.to);if(!ex)S.routes.push(r);else if(ex.steps.every(s=>s.draft))ex.steps=r.steps}for(const p of d.places)if(!place(p.id))S.places.push(p);await save();renderFam();toast('הטיוטות הוחזרו לדרכים שעוד לא הוקלטו')};
+
+/* ---------- boot ---------- */
+(async()=>{await openDB();await load();renderHome();
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(location.hash==='#family')openFam();})();
+}
+</script>
+</body>
+</html>
