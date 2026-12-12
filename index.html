@@ -104,7 +104,7 @@ textarea{min-height:84px}
 <!-- where are you -->
 <section class="view" id="whereView">
   <h1>איפה אתה עכשיו?</h1>
-  <p style="margin:0;font-size:22px">לחץ על התמונה של המקום שאתה רואה</p>
+  <p style="margin:0;font-size:22px">תלחץ על התמונה של המקום שבו אתה עומד</p>
   <div class="choices" id="choices"></div>
   <div class="row" style="padding:0"><button class="stop" data-act="home">חזרה</button><a class="helpmini callLink" href="#" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none">תתקשר</a></div>
 </section>
@@ -119,7 +119,7 @@ textarea{min-height:84px}
 
 <!-- arrived -->
 <section class="view" id="doneView">
-  <div class="arrived"><span data-ico="check"></span><h1 id="doneText">הגעת!</h1></div>
+  <div class="arrived"><span data-ico="check"></span><h1 id="doneText">הגענו!</h1></div>
   <div class="row" style="padding:0"><button class="next" data-act="home" style="min-height:100px;font-size:32px;font-weight:800">סיום</button></div>
 </section>
 
@@ -153,7 +153,7 @@ textarea{min-height:84px}
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <div class="btns"><button class="btn alt" id="resetDrafts">החזר את טיוטות הדרכים המקוריות</button></div>
   </div>
-  <p class="muted">הדרך הביתה · גרסה 3</p>
+  <p class="muted">הדרך הביתה · גרסה 4</p>
 </section>
 
 <!-- recording -->
@@ -212,33 +212,33 @@ function drafts(apt){
   {id:'pool',name:'הבריכה והחוגים',floor:'-1',dest:'pool'},
   {id:'shop',name:'המינימרקט',floor:'0',dest:'shop'}];
  const s=(text,dir,floor,mx,my)=>({id:uid(),text,dir,floor,mx,my,draft:true});
- const home='זאת הדירה שלך, דירה '+apt+'. הגעת הביתה!';
- const down='במעלית, לחץ על מינוס אחת. יורדים קומה אחת.';
- const atPool='צא מהמעלית. הבריכה והחוגים כאן.';
+ const home='זאת הדירה, דירה '+apt+'. הגענו הביתה!';
+ const down='במעלית, תלחץ על מינוס אחת. יורדים קומה אחת.';
+ const atPool='תצא מהמעלית. הבריכה והחוגים כאן.';
  const R=[
   {id:'lobby-room',from:'lobby',to:'room',steps:[
-   s('אתה בכניסה הראשית. פנה ימינה.','right','0',640,1290),
-   s('לך ישר. עבור את הלובי.','straight','0',535,1100),
-   s('המשך ישר עד המעלית.','straight','0',535,830),
-   s('ליד המעלית, פנה ימינה.','right','0',560,628),
+   s('מהכניסה הראשית, תפנה ימינה.','right','0',640,1290),
+   s('תלך ישר, ותעבור את הלובי.','straight','0',535,1100),
+   s('תמשיך ישר עד המעלית.','straight','0',535,830),
+   s('ליד המעלית, תפנה ימינה.','right','0',560,628),
    s(home,'arrive','0',710,628)]},
   {id:'pool-room',from:'pool',to:'room',steps:[
-   s('לך אל המעלית.','straight','-1',560,700),
-   s('במעלית, לחץ על אפס. עולים קומה אחת.','up','-1',515,670),
-   s('צא מהמעלית.','door','0',605,795),
-   s('פנה ימינה למסדרון הקטן.','right','0',560,628),
+   s('תלך אל המעלית.','straight','-1',560,700),
+   s('במעלית, תלחץ על אפס. עולים קומה אחת.','up','-1',515,670),
+   s('תצא מהמעלית.','door','0',605,795),
+   s('תפנה ימינה למסדרון הקטן.','right','0',560,628),
    s(home,'arrive','0',710,628)]},
   {id:'room-pool',from:'room',to:'pool',steps:[
-   s('צא מהדירה. לך אל המעלית.','straight','0',600,628),
+   s('תצא מהדירה, ותלך אל המעלית.','straight','0',600,628),
    s(down,'down','0',605,795),
    s(atPool,'arrive','-1',575,740)]},
   {id:'lobby-pool',from:'lobby',to:'pool',steps:[
-   s('אתה בכניסה הראשית. פנה ימינה ולך עד המעלית.','right','0',535,1100),
+   s('מהכניסה הראשית, תפנה ימינה ותלך עד המעלית.','right','0',535,1100),
    s(down,'down','0',605,795),
    s(atPool,'arrive','-1',575,740)]}];
  return {places:P,routes:R};
 }
-const VER=3;
+const VER=4;
 let S={ver:VER,settings:{phone:'',callee:'',apt:'75',rate:'0.85',shop:false},places:[],routes:[],voices:{}};
 async function load(){
  const d=await get('state');
@@ -278,7 +278,7 @@ const TEEN=['עשר','אחת עשרה','שתים עשרה','שלוש עשרה','
 function heNum(n){if(n<0)return 'מינוס '+heNum(-n);if(n<10)return U[n];if(n<20)return TEEN[n-10];if(n<100)return T[Math.floor(n/10)]+(n%10?' ו'+U[n%10]:'');
  if(n<1000){const h=Math.floor(n/100),r=n%100;const hw=h===1?'מאה':h===2?'מאתיים':U[h]+' מאות';return hw+(r?(r<20||r%10===0?' ו':' ')+heNum(r):'')}return String(n).split('').map(d=>U[+d]).join(' ')}
 /* Vowel marks for words a Hebrew voice may read in the feminine or the wrong form. Always masculine. */
-const NIQ={'פנה':'פְּנֵה','לך':'לֵךְ','עבור':'עֲבֹר','רד':'רֵד','עלה':'עֲלֵה','צא':'צֵא','לחץ':'לְחַץ','המשך':'הַמְשֵׁךְ','הגעת':'הִגַּעְתָּ','אתה':'אַתָּה','נכנסת':'נִכְנַסְתָּ','שלך':'שֶׁלְּךָ','לפניך':'לְפָנֶיךָ','מולך':'מוּלְךָ','אותך':'אוֹתְךָ','ממך':'מִמְּךָ','תתקשר':'תִּתְקַשֵּׁר','רואה':'רוֹאֶה','איפה':'אֵיפֹה','ישר':'יָשָׁר','חזור':'חֲזֹר','עצור':'עֲצֹר','שב':'שֵׁב','חכה':'חַכֵּה','תלחץ':'תִּלְחַץ','תפנה':'תִּפְנֶה','תלך':'תֵּלֵךְ','עולים':'עוֹלִים','יורדים':'יוֹרְדִים','שמאלה':'שְׂמֹאלָה','ימינה':'יָמִינָה','הלובי':'הַלּוֹבִּי','לובי':'לוֹבִּי','מינוס':'מִינוּס','המעלית':'הַמַּעֲלִית'};
+const NIQ={'פנה':'פְּנֵה','לך':'לֵךְ','עבור':'עֲבֹר','רד':'רֵד','עלה':'עֲלֵה','צא':'צֵא','לחץ':'לְחַץ','המשך':'הַמְשֵׁךְ','הגעת':'הִגַּעְתָּ','אתה':'אַתָּה','נכנסת':'נִכְנַסְתָּ','שלך':'שֶׁלְּךָ','לפניך':'לְפָנֶיךָ','מולך':'מוּלְךָ','אותך':'אוֹתְךָ','ממך':'מִמְּךָ','תתקשר':'תִּתְקַשֵּׁר','רואה':'רוֹאֶה','איפה':'אֵיפֹה','ישר':'יָשָׁר','חזור':'חֲזֹר','עצור':'עֲצֹר','שב':'שֵׁב','חכה':'חַכֵּה','תלחץ':'תִּלְחַץ','תפנה':'תִּפְנֶה','תלך':'תֵּלֵךְ','תצא':'תֵּצֵא','תמשיך':'תַּמְשִׁיךְ','תעבור':'תַּעֲבֹר','עומד':'עוֹמֵד','הגענו':'הִגַּעְנוּ','נלך':'נֵלֵךְ','ונדבר':'וּנְדַבֵּר','עולים':'עוֹלִים','יורדים':'יוֹרְדִים','שמאלה':'שְׂמֹאלָה','ימינה':'יָמִינָה','הלובי':'הַלּוֹבִּי','לובי':'לוֹבִּי','מינוס':'מִינוּס','המעלית':'הַמַּעֲלִית'};
 function toSpeech(t){
  t=String(t).replace(/(^|[^\d])-(\d+)/g,(m,a,d)=>a+'מינוס '+heNum(+d)).replace(/\d+/g,d=>heNum(+d));
  t=t.replace(/[A-Za-z]+/g,' ');
@@ -354,7 +354,7 @@ let cur={route:null,i:0};
 async function startDest(dest){
  const target=destOf(dest);if(!target)return;
  const cands=S.routes.filter(r=>r.to===target.id&&r.steps.length);
- if(!cands.length){toast('הדרך הזאת עוד לא מוכנה. לחץ על "תתקשר".',4000);speakText('הדרך הזאת עוד לא מוכנה. לחץ על הכפתור האדום כדי להתקשר.');return}
+ if(!cands.length){toast('הדרך הזאת עוד לא מוכנה',4000);speakText(NOTREADY);return}
  if(cands.length===1)return run(cands[0]);
  toast('רגע, בודק איפה אתה…',3000);
  const me=await locate();
@@ -373,10 +373,10 @@ async function askWhere(cands){
   const b=document.createElement('button');b.className='choice';
   b.innerHTML='<div class="pic"'+(u?' style="background-image:url('+u+')"':'')+'>'+(u?'':ICON.pin)+'</div><span>'+esc(p.name)+'</span>';
   b.onclick=()=>run(r);box.appendChild(b)}
- show('whereView');speakText('איפה אתה עכשיו? לחץ על התמונה של המקום שאתה רואה.');
+ show('whereView');speakText(ASK);
 }
 function run(r){cur={route:r,i:0};show('stepView');renderStep()}
-const DONE={room:'הגעת הביתה!',pool:'הגעת לבריכה!',shop:'הגעת למינימרקט!'};
+const DONE={room:'הגענו הביתה!',pool:'הגענו לבריכה!',shop:'הגענו למינימרקט!'};
 let rtok=0;
 async function renderStep(){
  const tok=++rtok;const r=cur.route,st=r.steps[cur.i],ph=$('photo');
@@ -406,7 +406,8 @@ document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>startDest(b.da
  b.addEventListener('click',()=>toast('יש להחזיק את הכפתור לחוץ'));}
 function openFam(){renderFam();show('famView');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 function opts(sel,list,val){sel.innerHTML=list.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===val?' selected':'')+'>'+esc(p.name)+'</option>').join('')}
-const APP_PHRASES=['איפה אתה עכשיו? לחץ על התמונה של המקום שאתה רואה.','הגעת הביתה!','הגעת לבריכה!','הגעת למינימרקט!','הדרך הזאת עוד לא מוכנה. לחץ על הכפתור האדום כדי להתקשר.'];
+const ASK='איפה אתה עכשיו? תלחץ על התמונה של המקום שבו אתה עומד.',NOTREADY='הדרך הזאת עוד לא מוכנה. תלחץ על הכפתור האדום, ונדבר בטלפון.';
+const APP_PHRASES=[ASK,'הגענו הביתה!','הגענו לבריכה!','הגענו למינימרקט!',NOTREADY];
 function allPhrases(){const set=new Set();S.routes.forEach(r=>r.steps.forEach(x=>x.text&&set.add(norm(x.text))));APP_PHRASES.forEach(t=>set.add(t));return [...set]}
 function renderVoices(){
  const box=$('voiceList');box.innerHTML='';
@@ -434,7 +435,7 @@ async function renderFam(){
   el.querySelector('[data-e]').onclick=()=>editPlace(p);pl.appendChild(el)}
 }
 $('saveSet').onclick=async()=>{Object.assign(S.settings,{phone:$('setPhone').value.trim(),callee:$('setCallee').value.trim(),apt:$('setApt').value.trim(),rate:$('setRate').value,shop:$('setShop').checked});await save();renderHome();toast('נשמר')};
-$('testVoice').onclick=()=>{S.settings.rate=$('setRate').value;speak('שלום איציק. אני אעזור לך להגיע הביתה.');if(!heVoice())toast('לא נמצא קול עברי בטלפון. בהגדרות הטלפון: נגישות > המרת טקסט לדיבור > שפה: עברית. או להקליט את המשפטים בקול המשפחה.',8000)};
+$('testVoice').onclick=()=>{S.settings.rate=$('setRate').value;speak('שלום איציק. בוא נלך ביחד הביתה.');if(!heVoice())toast('לא נמצא קול עברי בטלפון. בהגדרות הטלפון: נגישות > המרת טקסט לדיבור > שפה: עברית. או להקליט את המשפטים בקול המשפחה.',8000)};
 
 /* ---------- photos & audio capture ---------- */
 function pickPhoto(){return new Promise(res=>{const i=$('camIn');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return res(null);res(await shrink(f))};i.click()})}
@@ -458,7 +459,7 @@ async function editStep(st,onSave,onDelete){
   const u=await media(tmp.photo),a=tmp.audio;
   sheet('<h2>שלב</h2>'+(u?'<img class="preview" src="'+u+'" alt="">':'<p class="muted">אין תמונה</p>')+
   '<div class="btns"><button class="btn alt" id="sPh">'+(u?'צלם מחדש':'צלם')+'</button></div>'+
-  '<label>מה לומר לאיציק (משפט קצר וברור)<textarea id="sTx">'+esc(tmp.text)+'</textarea></label>'+
+  '<label>מה לומר לאיציק (משפט קצר. עדיף "תפנה", "תלך", "תלחץ" – כך הקול לא יתבלבל בין זכר לנקבה)<textarea id="sTx">'+esc(tmp.text)+'</textarea></label>'+
   '<label>חץ<select id="sDir">'+DIRS.map(d=>'<option value="'+d[0]+'"'+(d[0]===tmp.dir?' selected':'')+'>'+d[1]+'</option>').join('')+'</select></label>'+
   '<label>קומה<select id="sFl"><option value="0">קומת כניסה</option><option value="-1">קומה מינוס 1</option></select></label>'+
   '<div class="rec"><button class="btn alt" id="sRec">הקלט קול</button>'+(a?'<button class="btn alt" id="sPlay">השמע</button><button class="btn alt" id="sDelA">מחק קול</button>':'')+'</div>'+
