@@ -316,7 +316,7 @@ function placePos(p){if(p.lat!=null)return p;for(const r of S.routes){if(r.from=
 
 /* ---------- simple maps: only the route, "you are here", and a few landmarks you can't miss ---------- */
 const FLOORS={
- '0':{name:'קומת כניסה',full:[330,560,700,900],
+ '0':{name:'קומת כניסה',full:[330,500,700,960],
   halls:['M535 1420V625H1000'],
   marks:[{x:700,y:1290,t:'כניסה',c:'#c62828'},{x:605,y:1105,t:'לובי',c:'#6a4c93'},{x:605,y:795,t:'מעלית',c:'#1f5fbf'},{x:605,y:1350,t:'מעלית',c:'#1f5fbf'}]},
  '-1':{name:'קומה מינוס 1',full:[420,470,420,900],
@@ -337,9 +337,9 @@ function mapSVG(floor,here,dest,route,idx,ar){
  if(pts.length){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);if(here&&here.mx!=null){xs.push(here.mx);ys.push(here.my)}
   let x0=Math.min(...xs)-130,x1=Math.max(...xs)+130,y0=Math.min(...ys)-150,y1=Math.max(...ys)+130;
   w=Math.max(x1-x0,400);h=y1-y0;if(h<w*ar)h=w*ar;else w=h/ar;x=(x0+x1-w)/2;y=(y0+y1-h)/2}
- const k=w/240,fs=n=>(n*k).toFixed(1);
+ const k=w/(route?240:380),fs=n=>(n*k).toFixed(1);
  const pill=(m,big)=>{const f=(big?17:14)*k,tw=m.t.length*f*0.62+f*1.1,th=f*1.7;return '<g><rect x="'+(m.x-tw/2)+'" y="'+(m.y-th/2)+'" width="'+tw+'" height="'+th+'" rx="'+th/2+'" fill="'+m.c+'"/><text x="'+m.x+'" y="'+(m.y+f*0.36)+'" font-size="'+f+'" font-weight="700" text-anchor="middle" fill="#fff">'+esc(m.t)+'</text></g>'};
- let o='<div class="mfl">'+F.name+'</div>'+(dest&&!dOn&&route?'<div class="mbn">ממשיכים במעלית לקומה אחרת</div>':'')+'<svg preserveAspectRatio="xMidYMid slice" viewBox="'+x+' '+y+' '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Arial,sans-serif">';
+ let o='<div class="mfl">'+F.name+'</div>'+(dest&&!dOn&&route?'<div class="mbn">ממשיכים במעלית לקומה אחרת</div>':'')+'<svg preserveAspectRatio="xMidYMid '+(route?'slice':'meet')+'" viewBox="'+x+' '+y+' '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Arial,sans-serif">';
  o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#f6f3ec"/>';
  F.halls.forEach(d=>o+='<path d="'+d+'" fill="none" stroke="#e1dacb" stroke-width="'+fs(26)+'" stroke-linecap="round" stroke-linejoin="round"/>');
  if(F.pool){const[a,b,c,e]=F.pool;o+='<rect x="'+a+'" y="'+b+'" width="'+c+'" height="'+e+'" rx="'+fs(6)+'" fill="#8cc4ef"/><text x="'+(a+c/2)+'" y="'+(b+e/2)+'" font-size="'+fs(18)+'" font-weight="800" text-anchor="middle" fill="#0d3b66">בריכה</text>'}
