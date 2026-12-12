@@ -26,6 +26,7 @@ h2{font-size:26px;margin:4px 0}
 .home{background:var(--home);flex:2}
 .pool{background:var(--pool)}
 .shop{background:var(--shop)}
+.lobby{background:#6a4c93}
 .help{background:var(--help);flex:0 0 auto;min-height:96px;font-size:30px;flex-direction:row}
 .help svg{width:44px;height:44px}
 .fam{align-self:center;background:none;color:#777;font-size:15px;padding:10px 18px;user-select:none;-webkit-user-select:none}
@@ -99,6 +100,7 @@ textarea{min-height:84px}
 <section class="view on" id="homeView">
   <button class="big home" data-dest="room"><span data-ico="home"></span><span id="roomLabel">לחדר שלי</span></button>
   <button class="big pool" data-dest="pool"><span data-ico="pool"></span>לבריכה ולחוגים</button>
+  <button class="big lobby" data-dest="lobby"><span data-ico="lobby"></span>ללובי ולמסעדה</button>
   <button class="big shop" data-dest="shop" id="shopBtn"><span data-ico="cart"></span>למינימרקט</button>
   <a class="big help" id="callBtn" href="#" style="text-decoration:none;border-radius:22px"><span data-ico="phone"></span><span id="callLabel">אני לא מוצא – תתקשר</span></a>
   <button class="fam" id="famBtn">משפחה (לחיצה ארוכה)</button>
@@ -118,6 +120,14 @@ textarea{min-height:84px}
   <div class="say" id="say"></div>
   <div class="row"><button class="back" id="prevBtn">חזור</button><button class="next" id="nextBtn">הבא</button></div>
   <div class="row" style="padding-top:0"><button class="again" id="againBtn">תגיד שוב</button><button class="stop" data-act="home">למסך הראשי</button><a class="helpmini callLink" href="#" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none">תתקשר</a></div>
+</section>
+
+<!-- outside the compound -->
+<section class="view" id="outView">
+  <h1>אתה מחוץ לבית?</h1>
+  <div class="photo hasimg" id="outPhoto" style="flex:1;min-height:40vh;border-radius:22px"></div>
+  <div class="say" id="outText" style="padding:6px 4px"></div>
+  <div class="row" style="padding:0"><a class="helpmini callLink" href="#" style="flex:2;display:flex;align-items:center;justify-content:center;border-radius:22px;text-decoration:none;min-height:92px;font-size:30px;font-weight:800">תתקשר</a><button class="stop" data-act="home" style="flex:1">חזרה</button></div>
 </section>
 
 <!-- arrived -->
@@ -156,7 +166,7 @@ textarea{min-height:84px}
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <div class="btns"><button class="btn alt" id="resetDrafts">החזר את טיוטות הדרכים המקוריות</button></div>
   </div>
-  <p class="muted">הדרך הביתה · גרסה 5</p>
+  <p class="muted">הדרך הביתה · גרסה 6</p>
 </section>
 
 <!-- recording -->
@@ -177,6 +187,7 @@ textarea{min-height:84px}
 const ICON={
  home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>',
  pool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 8h8M8 11h8"/></svg>',
+ lobby:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3a2 2 0 0 0-2 2v1H6v-1a2 2 0 0 0-2-2zm-2 2a2 2 0 0 1 4 0v3h12v-3a2 2 0 1 1 4 0v5h-2v2h-2v-2H6v2H4v-2H2z"/></svg>',
  cart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4H2V2h4.8l.9 2H21l-3 8H8.6l-.9 2H19v2H4.5l2.3-4.6z"/></svg>',
  phone:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3.2L17 9"/></svg>',
@@ -210,7 +221,7 @@ function del(k){return new Promise(res=>{if(!DB){delete MEM[k];return res()}cons
 const FLOOR={'0':'קומת כניסה','-1':'קומה מינוס 1'};
 function drafts(apt){
  const P=[
-  {id:'lobby',name:'הכניסה הראשית והלובי',floor:'0'},
+  {id:'lobby',name:'הלובי והקבלה',floor:'0',dest:'lobby'},
   {id:'room',name:'הדירה שלי',floor:'0',dest:'room'},
   {id:'pool',name:'הבריכה והחוגים',floor:'-1',dest:'pool'},
   {id:'shop',name:'המינימרקט',floor:'0',dest:'shop'}];
@@ -241,11 +252,12 @@ function drafts(apt){
    s(atPool,'arrive','-1',600,760)]}];
  return {places:P,routes:R};
 }
-const VER=5;
+const VER=6;
 let S={ver:VER,settings:{phone:'',callee:'',apt:'75',rate:'0.85',shop:false},places:[],routes:[],voices:{}};
 async function load(){
  const d=await get('state');
  if(d&&d.places){S=d;S.settings=Object.assign({phone:'',callee:'',apt:'75',rate:'0.85',shop:false},S.settings);S.voices=S.voices||{};
+  if((S.ver||1)<6){const lb=S.places.find(p=>p.id==='lobby');if(lb&&!lb.dest){lb.dest='lobby';lb.name='הלובי והקבלה'}}
   if((S.ver||1)<VER){const nd=drafts(S.settings.apt||'75');for(const r of nd.routes){const ex=S.routes.find(x=>x.from===r.from&&x.to===r.to);if(ex&&ex.steps.every(x=>x.draft))ex.steps=r.steps}S.ver=VER;await save()}}
  else{Object.assign(S,drafts('75'));await save()}
 }
@@ -383,10 +395,13 @@ async function askWhere(cands){
   const b=document.createElement('button');b.className='choice';
   b.innerHTML='<div class="pic"'+(u?' style="background-image:url('+u+')"':'')+'>'+(u?'':ICON.pin)+'</div><span>'+esc(p.name)+'</span>';
   b.onclick=()=>run(r);box.appendChild(b)}
+ const g=place('gate');const gu=g&&await media(g.photo);
+ if(gu){const b=document.createElement('button');b.className='choice';b.innerHTML='<div class="pic" style="background-image:url('+gu+')"></div><span>'+esc(g.name)+'</span>';b.onclick=showOutside;box.appendChild(b)}
  show('whereView');speakText(ASK);
 }
+async function showOutside(){const g=place('gate');const u=g&&await media(g.photo);$('outPhoto').innerHTML=u?'<img src="'+u+'" alt="">':'';$('outText').textContent=(g&&g.note)||OUT;show('outView');speakText(OUT)}
 function run(r){cur={route:r,i:0};show('stepView');renderStep()}
-const DONE={room:'הגענו הביתה!',pool:'הגענו לבריכה!',shop:'הגענו למינימרקט!'};
+const DONE={room:'הגענו הביתה!',pool:'הגענו לבריכה!',lobby:'הגענו ללובי!',shop:'הגענו למינימרקט!'};
 let rtok=0;
 async function renderStep(){
  const tok=++rtok;const r=cur.route,st=r.steps[cur.i],ph=$('photo');
@@ -417,7 +432,8 @@ document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>startDest(b.da
 function openFam(){renderFam();show('famView');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 function opts(sel,list,val){sel.innerHTML=list.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===val?' selected':'')+'>'+esc(p.name)+'</option>').join('')}
 const ASK='איפה אתה עכשיו? תלחץ על התמונה של המקום שבו אתה עומד.',NOTREADY='הדרך הזאת עוד לא מוכנה. תלחץ על הכפתור האדום, ונדבר בטלפון.';
-const APP_PHRASES=[ASK,'הגענו הביתה!','הגענו לבריכה!','הגענו למינימרקט!',NOTREADY];
+const OUT='תחזור לשער הזה, ותתקשר אלינו.';
+const APP_PHRASES=[ASK,'הגענו הביתה!','הגענו לבריכה!','הגענו ללובי!',NOTREADY,OUT];
 function allPhrases(){const set=new Set();S.routes.forEach(r=>r.steps.forEach(x=>x.text&&set.add(norm(x.text))));APP_PHRASES.forEach(t=>set.add(t));return [...set]}
 function renderVoices(){
  const box=$('voiceList');box.innerHTML='';
